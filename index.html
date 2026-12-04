@@ -1,1 +1,450 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#087b48">
+
+<title>Portitech Sapiens | Educação STEAM</title>
+
+<meta name="description" content="Portitech Sapiens - Educação STEAM, ciência, tecnologia, inovação e conhecimento.">
+
+<style>
+:root {
+  --green: #087b48;
+  --dark: #063d2b;
+  --light: #eaf7ef;
+  --white: #ffffff;
+  --text: #26352d;
+  --gray: #64736a;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f7faf8;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+header {
+  background: var(--white);
+  padding: 16px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+  box-shadow: 0 2px 12px #00000010;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  color: var(--green);
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.logo span {
+  color: var(--dark);
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+nav a {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+nav a:hover {
+  color: var(--green);
+}
+
+.hero {
+  min-height: 490px;
+  padding: 90px 8%;
+  background: linear-gradient(120deg, #063d2b, #087b48);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hero h1 {
+  font-size: clamp(34px, 6vw, 58px);
+  max-width: 750px;
+  line-height: 1.15;
+  margin-bottom: 20px;
+}
+
+.hero p {
+  max-width: 650px;
+  font-size: 18px;
+  color: #e1f5e9;
+}
+
+.hero a {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 30px;
+  background: white;
+  color: var(--green);
+  padding: 13px 25px;
+  border-radius: 7px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+section {
+  padding: 70px 8%;
+}
+
+.section-title {
+  text-align: center;
+  margin-bottom: 38px;
+}
+
+.section-title h2 {
+  font-size: 32px;
+  color: var(--dark);
+}
+
+.section-title p {
+  color: var(--gray);
+  margin-top: 8px;
+}
+
+.about {
+  background: white;
+  text-align: center;
+}
+
+.about-content {
+  max-width: 850px;
+  margin: auto;
+  font-size: 17px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 22px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 4px 18px #0000000b;
+  border: 1px solid #e5eee8;
+  transition: .2s;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
+
+.card .icon {
+  font-size: 35px;
+  margin-bottom: 12px;
+}
+
+.card h3 {
+  color: var(--green);
+  margin-bottom: 10px;
+}
+
+.card p {
+  color: var(--gray);
+  font-size: 15px;
+}
+
+.green-section {
+  background: var(--light);
+}
+
+.project-image {
+  width: 100%;
+  height: 180px;
+  background: #dceee3;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  object-fit: cover;
+}
+
+.timeline {
+  max-width: 850px;
+  margin: auto;
+  border-left: 3px solid var(--green);
+  padding-left: 25px;
+}
+
+.timeline-item {
+  margin-bottom: 30px;
+  position: relative;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -34px;
+  top: 25px;
+  width: 15px;
+  height: 15px;
+  background: var(--green);
+  border-radius: 50%;
+}
+
+.timeline-item h3 {
+  color: var(--green);
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.gallery img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #dceee3;
+}
+
+.contact {
+  text-align: center;
+  background: var(--dark);
+  color: white;
+}
+
+.contact h2 {
+  font-size: 30px;
+  margin-bottom: 15px;
+}
+
+.contact p {
+  color: #d8eee1;
+}
+
+.contact a {
+  display: inline-block;
+  margin-top: 22px;
+  background: white;
+  color: var(--green);
+  padding: 12px 25px;
+  text-decoration: none;
+  border-radius: 7px;
+  font-weight: bold;
+}
+
+footer {
+  background: #032b1e;
+  color: #cce4d5;
+  padding: 25px;
+  text-align: center;
+  font-size: 14px;
+}
+
+@media(max-width: 650px) {
+  header {
+    justify-content: center;
+  }
+
+  nav {
+    justify-content: center;
+    gap: 12px;
+  }
+
+  nav a {
+    font-size: 12px;
+  }
+
+  .hero {
+    padding: 70px 7%;
+  }
+
+  section {
+    padding: 55px 7%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">PORTITECH <span>SAPIENS</span></div>
+
+  <nav>
+    <a href="#inicio">Início</a>
+    <a href="#sobre">Sobre</a>
+    <a href="#projetos">Projetos</a>
+    <a href="#trajetoria">Trajetória</a>
+    <a href="#galeria">Galeria</a>
+    <a href="#contato">Contato</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero" id="inicio">
+  <h1>Conhecimento, tecnologia e inovação para transformar o futuro.</h1>
+
+  <p>
+    Bem-vindo ao Portitech Sapiens – Educação STEAM.
+    Um espaço dedicado à ciência, pesquisa, criatividade,
+    tecnologia e compartilhamento do conhecimento.
+  </p>
+
+  <a href="#sobre">Conheça nosso projeto</a>
+</section>
+
+<section class="about" id="sobre">
+  <div class="section-title">
+    <h2>Sobre o Portitech Sapiens</h2>
+    <p>Conhecimento que conecta pessoas e transforma realidades.</p>
+  </div>
+
+  <div class="about-content">
+    <p>
+      O Portitech Sapiens é um espaço digital de memória e divulgação
+      das atividades desenvolvidas pelo grupo, reunindo projetos,
+      pesquisas, experiências, premiações, eventos, participações
+      e viagens.
+    </p>
+
+    <p style="margin-top:15px">
+      A iniciativa valoriza a educação STEAM, integrando ciência,
+      tecnologia, engenharia, artes e matemática por meio da
+      criatividade, da investigação e da inovação.
+    </p>
+  </div>
+</section>
+
+<section id="projetos">
+  <div class="section-title">
+    <h2>Nossos Projetos</h2>
+    <p>Conheça as iniciativas e experiências desenvolvidas.</p>
+  </div>
+
+  <div class="cards">
+
+    <article class="card">
+      <div class="icon">🔬</div>
+      <h3>Pesquisa e Ciência</h3>
+      <p>Projetos de investigação científica, experimentação e produção de conhecimento.</p>
+    </article>
+
+    <article class="card">
+      <div class="icon">💻</div>
+      <h3>Tecnologia</h3>
+      <p>Desenvolvimento de soluções tecnológicas, programação e inovação.</p>
+    </article>
+
+    <article class="card">
+      <div class="icon">🌱</div>
+      <h3>Sustentabilidade</h3>
+      <p>Iniciativas voltadas à preservação ambiental e ao desenvolvimento sustentável.</p>
+    </article>
+
+    <article class="card">
+      <div class="icon">🚀</div>
+      <h3>Educação STEAM</h3>
+      <p>Aprendizagem criativa que conecta diferentes áreas do conhecimento.</p>
+    </article>
+
+  </div>
+</section>
+
+<section class="green-section" id="trajetoria">
+  <div class="section-title">
+    <h2>Nossa Trajetória</h2>
+    <p>Registros das experiências e conquistas do grupo.</p>
+  </div>
+
+  <div class="timeline">
+
+    <article class="timeline-item">
+      <h3>🏆 Premiações</h3>
+      <p>Espaço destinado aos reconhecimentos, conquistas e premiações.</p>
+    </article>
+
+    <article class="timeline-item">
+      <h3>🎓 Eventos</h3>
+      <p>Participação em feiras, encontros, congressos e exposições.</p>
+    </article>
+
+    <article class="timeline-item">
+      <h3>🤝 Participações</h3>
+      <p>Registros das atividades, apresentações e experiências coletivas.</p>
+    </article>
+
+    <article class="timeline-item">
+      <h3>✈️ Viagens</h3>
+      <p>Memórias das viagens, visitas técnicas e intercâmbios.</p>
+    </article>
+
+  </div>
+</section>
+
+<section id="galeria">
+  <div class="section-title">
+    <h2>Galeria de Memórias</h2>
+    <p>Imagens dos projetos, atividades e momentos especiais.</p>
+  </div>
+
+  <div class="gallery">
+    <img src="https://placehold.co/600x400/eaf7ef/087b48?text=Projeto+1" alt="Espaço para fotografia do projeto 1">
+
+    <img src="https://placehold.co/600x400/eaf7ef/087b48?text=Projeto+2" alt="Espaço para fotografia do projeto 2">
+
+    <img src="https://placehold.co/600x400/eaf7ef/087b48?text=Evento" alt="Espaço para fotografia de evento">
+
+    <img src="https://placehold.co/600x400/eaf7ef/087b48?text=Equipe" alt="Espaço para fotografia da equipe">
+  </div>
+</section>
+
+<section class="contact" id="contato">
+  <h2>Portitech Sapiens</h2>
+
+  <p>
+    Educação, ciência, tecnologia e inovação.
+    Construindo conhecimento e compartilhando experiências.
+  </p>
+
+  <a href="#inicio">Voltar ao início</a>
+</section>
+
+</main>
+
+<footer>
+  <p>© 2026 Portitech Sapiens – Educação STEAM</p>
+  <p>Ciência • Tecnologia • Inovação • Conhecimento</p>
+</footer>
+
+</body>
+  </html>
+  
