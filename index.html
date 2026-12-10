@@ -2,245 +2,313 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Portitech Sapiens</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#315C45">
+  <title>Portitech Sapiens</title>
 
-<style>
-/* =================================
-   PERSONALIZAÇÃO DAS CORES
-   Altere os códigos abaixo
-================================= */
+  <style>
+    /* =================================
+       PERSONALIZAÇÃO DAS CORES
+       Altere os códigos abaixo quando quiser
+    ================================= */
 
-:root {
-  --verde-principal: #315C45;
-  --verde-botoes: #315C45;
-  --verde-menu: #DCE7D9;
-  --fundo-pagina: #EAF0E6;
-  --cor-texto: #294536;
-  --cor-secoes: #FFFFFF;
-  --cor-destaque: #66866A;
-}
+    :root {
+      --verde-principal: #315C45;
+      --verde-botoes: #315C45;
+      --verde-menu: #DCE7D9;
+      --fundo-pagina: #EAF0E6;
+      --cor-texto: #294536;
+      --cor-secoes: #FFFFFF;
+      --cor-destaque: #66866A;
+    }
 
-/* =================================
-   ESTILO GERAL
-================================= */
+    * {
+      box-sizing: border-box;
+    }
 
-* {
-  box-sizing: border-box;
-}
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--fundo-pagina);
+      color: var(--cor-texto);
+      line-height: 1.6;
+    }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: var(--fundo-pagina);
-  color: var(--cor-texto);
-}
+    header {
+      background: var(--verde-principal);
+      color: white;
+      padding: 45px 20px;
+      text-align: center;
+    }
 
-header {
-  background: var(--verde-principal);
-  color: white;
-  padding: 45px 20px;
-  text-align: center;
-}
+    header h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+    }
 
-header h1 {
-  margin-bottom: 10px;
-  font-size: 34px;
-}
+    nav {
+      background: var(--verde-menu);
+      padding: 16px;
+      text-align: center;
+    }
 
-nav {
-  background: var(--verde-menu);
-  padding: 16px;
-  text-align: center;
-}
+    nav a {
+      display: inline-block;
+      color: var(--verde-principal);
+      margin: 6px 10px;
+      text-decoration: none;
+      font-weight: bold;
+    }
 
-nav a {
-  color: var(--verde-principal);
-  margin: 8px 12px;
-  text-decoration: none;
-  font-weight: bold;
-}
+    nav a:hover {
+      color: var(--cor-destaque);
+    }
 
-nav a:hover {
-  color: var(--cor-destaque);
-}
+    main {
+      max-width: 1000px;
+      margin: auto;
+      padding: 20px;
+    }
 
-main {
-  max-width: 1000px;
-  margin: auto;
-  padding: 20px;
-}
+    section {
+      background: var(--cor-secoes);
+      padding: 25px;
+      margin: 20px 0;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+    }
 
-section {
-  background: var(--cor-secoes);
-  padding: 25px;
-  margin: 20px 0;
-  border-radius: 12px;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.06);
-}
+    h2, h3 {
+      color: var(--verde-principal);
+    }
 
-h2, h3 {
-  color: var(--verde-principal);
-}
+    input, textarea, select, button {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      margin: 10px 0;
+      border-radius: 6px;
+      font-size: 15px;
+      font-family: inherit;
+    }
 
-input, textarea, select, button {
-  display: block;
-  width: 100%;
-  padding: 13px;
-  margin: 10px 0;
-  border-radius: 6px;
-  font-size: 15px;
-}
+    input, textarea, select {
+      border: 1px solid #CCD7CC;
+      background: white;
+      color: var(--cor-texto);
+    }
 
-input, textarea, select {
-  border: 1px solid #CCD7CC;
-}
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
 
-textarea {
-  min-height: 100px;
-}
+    button {
+      background: var(--verde-botoes);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
 
-button {
-  background: var(--verde-botoes);
-  color: white;
-  border: none;
-  cursor: pointer;
-  font-weight: bold;
-}
+    button:hover {
+      background: var(--cor-destaque);
+    }
 
-button:hover {
-  background: var(--cor-destaque);
-}
+    .conteudo {
+      border-bottom: 1px solid var(--verde-menu);
+      padding: 15px 0;
+    }
 
-.conteudo {
-  border-bottom: 1px solid var(--verde-menu);
-  padding: 15px 0;
-}
+    /* Controle de exibição do login e painel */
 
-#painel-admin,
-#area-login {
-  display: none;
-}
+    [hidden] {
+      display: none !important;
+    }
 
-footer {
-  background: var(--verde-principal);
-  color: white;
-  text-align: center;
-  padding: 25px;
-}
+    #area-login,
+    #painel-admin {
+      display: block;
+    }
 
-@media (max-width: 600px) {
-  header h1 {
-    font-size: 27px;
-  }
+    footer {
+      background: var(--verde-principal);
+      color: white;
+      text-align: center;
+      padding: 25px;
+    }
 
-  nav a {
-    display: inline-block;
-    margin: 7px;
-  }
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 27px;
+      }
 
-  main {
-    padding: 10px;
-  }
-}
-</style>
+      nav a {
+        margin: 5px;
+      }
+
+      main {
+        padding: 10px;
+      }
+
+      section {
+        padding: 20px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<header>
-  <h1>Portitech Sapiens</h1>
-  <p>Educação, tecnologia, ciência e inovação</p>
-</header>
+  <header>
+    <h1>Portitech Sapiens</h1>
+    <p>Educação, tecnologia, ciência e inovação</p>
+  </header>
 
-<nav>
-  <a href="#inicio">Início</a>
-  <a href="#sobre">Sobre</a>
-  <a href="#projetos">Projetos</a>
-  <a href="#trajetoria">Trajetória</a>
-  <a href="#galeria">Galeria</a>
-  <a href="#contato">Contato</a>
-</nav>
+  <nav>
+    <a href="#inicio">Início</a>
+    <a href="#sobre">Sobre</a>
+    <a href="#projetos">Projetos</a>
+    <a href="#trajetoria">Trajetória</a>
+    <a href="#galeria">Galeria</a>
+    <a href="#contato">Contato</a>
+  </nav>
 
-<main>
+  <main>
 
-<section id="inicio">
-  <h2>Bem-vindo ao Portitech Sapiens</h2>
-  <p>Um espaço digital dedicado à história, às experiências e às conquistas do grupo.</p>
-</section>
+    <section id="inicio">
+      <h2>Bem-vindo ao Portitech Sapiens</h2>
+      <p>
+        Um espaço digital dedicado à história, às experiências
+        e às conquistas do grupo.
+      </p>
+    </section>
 
-<section id="sobre">
-  <h2>Sobre o projeto</h2>
-  <p>O Portitech Sapiens reúne projetos, eventos, participações, viagens e premiações, valorizando a trajetória do grupo.</p>
-</section>
+    <section id="sobre">
+      <h2>Sobre o projeto</h2>
+      <p>
+        O Portitech Sapiens reúne projetos, eventos,
+        participações, viagens e premiações, valorizando
+        a trajetória do grupo.
+      </p>
+    </section>
 
-<section id="projetos">
-  <h2>Projetos</h2>
-  <div id="conteudos-publicos"></div>
-</section>
+    <section id="projetos">
+      <h2>Projetos</h2>
+      <div id="conteudos-publicos"></div>
+    </section>
 
-<section id="trajetoria">
-  <h2>Nossa trajetória</h2>
-  <p>Conheça nossas premiações, eventos, participações e viagens.</p>
-</section>
+    <section id="trajetoria">
+      <h2>Nossa trajetória</h2>
+      <p>
+        Conheça nossas premiações, eventos,
+        participações e viagens.
+      </p>
+    </section>
 
-<section id="galeria">
-  <h2>Galeria</h2>
-  <p>Em breve, fotos e registros das atividades do grupo.</p>
-</section>
+    <section id="galeria">
+      <h2>Galeria</h2>
+      <p>
+        Em breve, fotos e registros das atividades do grupo.
+      </p>
+    </section>
 
-<section id="contato">
-  <h2>Contato</h2>
-  <p>E-mail: sapiens.digital.steam@gmail.com</p>
-</section>
+    <section id="contato">
+      <h2>Contato</h2>
+      <p>
+        E-mail: sapiens.digital.steam@gmail.com
+      </p>
+    </section>
 
-<section>
-  <h2>Área administrativa</h2>
+    <section id="administracao">
+      <h2>Área administrativa</h2>
 
-  <div id="area-login">
-    <form id="login-form">
-      <input id="email" type="email" placeholder="E-mail do administrador" required>
-      <input id="senha" type="password" placeholder="Senha" required>
-      <button type="submit">Entrar</button>
-    </form>
-  </div>
+      <!-- LOGIN DO ADMINISTRADOR -->
+      <div id="area-login" hidden>
+        <p>Entre com a conta autorizada para administrar o site.</p>
 
-  <div id="painel-admin">
-    <h3>Adicionar conteúdo</h3>
+        <form id="login-form">
+          <input
+            id="email"
+            type="email"
+            placeholder="E-mail do administrador"
+            autocomplete="username"
+            required
+          >
 
-    <form id="form-conteudo">
-      <select id="categoria" required>
-        <option value="">Selecione a categoria</option>
-        <option value="projetos">Projetos</option>
-        <option value="premiações">Premiações</option>
-        <option value="eventos">Eventos</option>
-        <option value="participações">Participações</option>
-        <option value="viagens">Viagens</option>
-      </select>
+          <input
+            id="senha"
+            type="password"
+            placeholder="Senha"
+            autocomplete="current-password"
+            required
+          >
 
-      <input id="titulo" type="text" placeholder="Título" required>
-      <textarea id="descricao" placeholder="Descrição" required></textarea>
-      <input id="data" type="text" placeholder="Ano ou data">
+          <button type="submit">Entrar</button>
+        </form>
+      </div>
 
-      <button type="submit">Publicar conteúdo</button>
-    </form>
+      <!-- PAINEL ADMINISTRATIVO -->
+      <div id="painel-admin" hidden>
 
-    <h3>Conteúdos publicados</h3>
-    <div id="lista-conteudos"></div>
+        <h3>Adicionar conteúdo</h3>
 
-    <button type="button" onclick="sairAdmin()">Sair</button>
-  </div>
-</section>
+        <form id="form-conteudo">
 
-</main>
+          <select id="categoria" required>
+            <option value="">Selecione a categoria</option>
+            <option value="projetos">Projetos</option>
+            <option value="premiações">Premiações</option>
+            <option value="eventos">Eventos</option>
+            <option value="participações">Participações</option>
+            <option value="viagens">Viagens</option>
+          </select>
 
-<footer>
-  <p>Portitech Sapiens — Educação, tecnologia e inovação</p>
-</footer>
+          <input
+            id="titulo"
+            type="text"
+            placeholder="Título do conteúdo"
+            required
+          >
 
-<script type="module" src="./app.js"></script>
+          <textarea
+            id="descricao"
+            placeholder="Escreva a descrição"
+            required
+          ></textarea>
+
+          <input
+            id="data"
+            type="text"
+            placeholder="Ano ou data"
+          >
+
+          <button type="submit">Publicar conteúdo</button>
+
+        </form>
+
+        <h3>Conteúdos publicados</h3>
+
+        <div id="lista-conteudos"></div>
+
+        <button type="button" onclick="sairAdmin()">
+          Sair da administração
+        </button>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>
+      Portitech Sapiens — Educação, tecnologia e inovação
+    </p>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
 
 </body>
-                                                                  </html>
-                                                                  
+         </html>
+         
