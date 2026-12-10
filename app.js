@@ -6,7 +6,6 @@ import {
   addDoc,
   getDocs,
   doc,
-  updateDoc,
   deleteDoc,
   query,
   orderBy
@@ -15,7 +14,8 @@ import {
 import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
-  signOut
+  signOut,
+  reload
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 const ADMIN_EMAIL = "sapiens.digital.steam@gmail.com";
@@ -27,50 +27,80 @@ const lista = document.getElementById("lista-conteudos");
 const loginForm = document.getElementById("login-form");
 
 function ehAdministrador(user) {
-  return user &&
-    user.email === ADMIN_EMAIL &&
-    user.emailVerified === true;
+  return (
+    user &&
+    user.email?.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
+    user.emailVerified === true
+  );
 }
 
-onAuthStateChanged(auth, user => {
+// Controlar acesso ao painel
+onAuthStateChanged(auth, async user => {
   const painel = document.getElementById("painel-admin");
   const login = document.getElementById("area-login");
 
-  if (painel) painel.hidden = !ehAdministrador(user);
-  if (login) login.hidden = !!ehAdministrador(user);
+  if (user) {
+    try {
+      await reload(user);
+    } catch (erro) {
+      console.error("Erro ao atualizar usuário:", erro);
+    }
+  }
 
-  if (ehAdministrador(user)) carregarConteudos();
+  const autorizado = ehAdministrador(user);
+
+  if (painel) painel.hidden = !autorizado;
+  if (login) login.hidden = autorizado;
+
+  if (autorizado) {
+    carregarConteudos();
+  }
 });
 
+// Login administrativo
 if (loginForm) {
   loginForm.addEventListener("submit", async event => {
     event.preventDefault();
 
-    const email = document.getElementById("email").value;
+    const email = document.getElementById("email").value.trim();
     const senha = document.getElementById("senha").value;
 
     try {
-      const resultado = await signInWithEmailAndPassword(auth, email, senha);
+      const resultado = await signInWithEmailAndPassword(
+        auth,
+        email,
+        senha
+      );
+
+      await reload(resultado.user);
 
       if (!ehAdministrador(resultado.user)) {
         await signOut(auth);
-        alert("Acesso exclusivo do administrador.");
+
+        if (resultado.user.email !== ADMIN_EMAIL) {
+          alert("O e-mail utilizado não corresponde ao administrador cadastrado.");
+        } else {
+          alert("Seu e-mail ainda não está confirmado no Firebase.");
+        }
+
         return;
       }
 
-      alert("Login realizado com sucesso!");
+      alert("Acesso administrativo autorizado!");
     } catch (erro) {
-      alert("Não foi possível entrar: " + erro.message);
+      console.error("Erro no login:", erro);
+      alert("Erro ao entrar: " + erro.message);
     }
   });
 }
 
+// Cadastrar conteúdo
 if (formulario) {
   formulario.addEventListener("submit", async event => {
     event.preventDefault();
 
     if (!ehAdministrador(auth.currentUser)) {
-      alert("Você não tem permissão para cadastrar conteúdos.");
+      alert("Acesso não autorizado.");
       return;
     }
 
@@ -90,18 +120,24 @@ if (formulario) {
 
       formulario.reset();
       carregarConteudos();
-      alert("Conteúdo cadastrado!");
+
+      alert("Conteúdo publicado com sucesso!");
     } catch (erro) {
-      alert("Erro ao cadastrar: " + erro.message);
+      alert("Erro ao publicar: " + erro.message);
     }
   });
 }
 
+// Carregar conteúdos
 async function carregarConteudos() {
   if (!lista) return;
 
   try {
-    const consulta = query(conteudosRef, orderBy("criadoEm", "desc"));
+    const consulta = query(
+      conteudosRef,
+      orderBy("criadoEm", "desc")
+    );
+
     const resultado = await getDocs(consulta);
 
     lista.innerHTML = "";
@@ -110,32 +146,58 @@ async function carregarConteudos() {
       const dados = item.data();
 
       const elemento = document.createElement("article");
-      const titulo = document.createElement("h3");
-      const descricao = document.createElement("p");
-      const categoria = document.createElement("small");
-      const botaoExcluir = document.createElement("button");
+      elemento.className = "conteudo";
 
-      titulo.textContent = dados.titulo || "";
-      descricao.textContent = dados.descricao || "";
+      const categoria = document.createElement("small");
       categoria.textContent = dados.categoria || "";
+
+      const titulo = document.createElement("h3");
+      titulo.textContent = dados.titulo || "";
+
+      const descricao = document.createElement("p");
+      descricao.textContent = dados.descricao || "";
+
+      const data = document.createElement("p");
+      data.textContent = dados.data || "";
+
+      const botaoExcluir = document.createElement("button");
       botaoExcluir.textContent = "Excluir";
 
       botaoExcluir.addEventListener("click", async () => {
-        if (!ehAdministrador(auth.currentUser)) return;
+        if (!ehAdministrador(auth.currentUser)) {
+          alert("Acesso não autorizado.");
+          return;
+        }
 
-        if (confirm("Deseja excluir este conteúdo?")) {
-          await deleteDoc(doc(db, "conteudos", item.id));
-          carregarConteudos();
+        if (confirm("Deseja realmente excluir este conteúdo?")) {
+          try {
+            await deleteDoc(doc(db, "conteudos", item.id));
+            carregarConteudos();
+          } catch (erro) {
+            alert("Erro ao excluir: " + erro.message);
+          }
         }
       });
 
-      elemento.append(categoria, titulo, descricao, botaoExcluir);
+      elemento.append(
+        categoria,
+        titulo,
+        descricao,
+        data,
+        botaoExcluir
+      );
+
       lista.appendChild(elemento);
     });
+
   } catch (erro) {
     console.error("Erro ao carregar conteúdos:", erro);
+    lista.textContent = "Não foi possível carregar os conteúdos.";
   }
 }
 
-window.sairAdmin = () => signOut(auth);
-
+// Sair do painel
+window.sairAdmin = async () => {
+  await signOut(auth);
+};
+  
