@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#315C45">
+
   <title>Portitech Sapiens | Educação STEAM</title>
 
   <style>
@@ -22,6 +23,10 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -100,6 +105,7 @@
       margin-bottom: 22px;
       border-radius: 12px;
       box-shadow: 0 2px 8px #00000010;
+      scroll-margin-top: 15px;
     }
 
     section h2 {
@@ -122,7 +128,14 @@
       overflow-wrap: anywhere;
     }
 
-    input, textarea, select {
+    .conteudo-card h3 {
+      color: var(--verde-principal);
+      margin-bottom: 8px;
+    }
+
+    input,
+    textarea,
+    select {
       width: 100%;
       padding: 12px;
       margin: 8px 0 14px;
@@ -150,12 +163,17 @@
       margin-top: 10px;
     }
 
-    #area-login, #painel-admin {
+    #area-login,
+    #painel-admin {
       display: block;
     }
 
     [hidden] {
       display: none !important;
+    }
+
+    #lista-conteudos {
+      margin-top: 15px;
     }
 
     footer {
@@ -178,6 +196,10 @@
       header h1 {
         font-size: 20px;
       }
+
+      section {
+        padding: 20px;
+      }
     }
   </style>
 </head>
@@ -186,15 +208,18 @@
 
   <header>
     <div class="identidade-site">
+
       <img
         id="logo-site"
-        src="./logo.png"
+        src="./file_00000000ef28820eb0ebbcdd94f21bbb.png"
         alt="Logomarca Portitech Sapiens"
       >
+
       <div>
         <h1>Portitech Sapiens</h1>
         <p>Educação STEAM</p>
       </div>
+
     </div>
   </header>
 
@@ -210,24 +235,34 @@
 
   <div class="banner" id="inicio">
     <h2>Conhecimento, tecnologia e inovação</h2>
-    <p>Uma trajetória construída por meio da educação, pesquisa e criatividade.</p>
+    <p>
+      Uma trajetória construída por meio da educação,
+      pesquisa e criatividade.
+    </p>
   </div>
 
   <main>
 
     <section id="sobre">
       <h2>Sobre o Portitech Sapiens</h2>
+
       <p>
-        O Portitech Sapiens é um espaço digital dedicado a apresentar
-        a história, as experiências e as conquistas do grupo.
-        Um ambiente de valorização da educação STEAM, da ciência,
-        da tecnologia e da inovação.
+        O Portitech Sapiens é um espaço digital dedicado
+        a apresentar a história, as experiências e as
+        conquistas do grupo.
+
+        Um ambiente de valorização da educação STEAM,
+        da ciência, da tecnologia e da inovação.
       </p>
     </section>
 
     <section id="projetos">
       <h2>Projetos</h2>
-      <p>Conheça os projetos desenvolvidos pelo grupo.</p>
+
+      <p>
+        Conheça os projetos desenvolvidos pelo grupo.
+      </p>
+
       <div id="conteudos-publicos" class="conteudos">
         <p>Os conteúdos publicados aparecerão aqui.</p>
       </div>
@@ -235,6 +270,7 @@
 
     <section id="trajetoria">
       <h2>Nossa trajetória</h2>
+
       <p>
         Registros das etapas, experiências, participações,
         eventos e conquistas ao longo da caminhada.
@@ -243,22 +279,42 @@
 
     <section id="galeria">
       <h2>Galeria</h2>
-      <p>Espaço destinado às fotografias e aos registros das atividades.</p>
+
+      <p>
+        Espaço destinado às fotografias e aos registros
+        das atividades do grupo.
+      </p>
     </section>
 
     <section id="contato">
       <h2>Contato</h2>
-      <p>Entre em contato com o projeto pelo e-mail:</p>
-      <p>sapiens.digital.steam@gmail.com</p>
+
+      <p>
+        Entre em contato com o projeto pelo e-mail:
+      </p>
+
+      <p>
+        sapiens.digital.steam@gmail.com
+      </p>
     </section>
 
     <section id="administracao">
+
       <h2>Painel administrativo</h2>
-      <p>Área exclusiva para gerenciamento do conteúdo do site.</p>
+
+      <p>
+        Área exclusiva para gerenciamento dos conteúdos
+        do Portitech Sapiens.
+      </p>
 
       <div id="area-login">
+
         <form id="login-form">
-          <label for="email">E-mail do administrador</label>
+
+          <label for="email">
+            E-mail do administrador
+          </label>
+
           <input
             type="email"
             id="email"
@@ -266,7 +322,10 @@
             required
           >
 
-          <label for="senha">Senha</label>
+          <label for="senha">
+            Senha
+          </label>
+
           <input
             type="password"
             id="senha"
@@ -274,15 +333,24 @@
             required
           >
 
-          <button type="submit">Entrar</button>
+          <button type="submit">
+            Entrar
+          </button>
+
         </form>
+
       </div>
 
       <div id="painel-admin" hidden>
+
         <h3>Gerenciar conteúdos</h3>
 
         <form id="form-conteudo">
-          <label for="categoria">Categoria</label>
+
+          <label for="categoria">
+            Categoria
+          </label>
+
           <select id="categoria" required>
             <option value="projetos">Projetos</option>
             <option value="eventos">Eventos</option>
@@ -291,42 +359,66 @@
             <option value="viagens">Viagens</option>
           </select>
 
-          <label for="titulo">Título</label>
-          <input id="titulo" type="text" required>
+          <label for="titulo">
+            Título
+          </label>
 
-          <label for="descricao">Descrição</label>
-          <textarea id="descricao" rows="5" required></textarea>
+          <input
+            id="titulo"
+            type="text"
+            placeholder="Título do conteúdo"
+            required
+          >
 
-          <label for="data">Ano ou data</label>
-          <input id="data" type="text">
+          <label for="descricao">
+            Descrição
+          </label>
 
-          <button type="submit">Publicar conteúdo</button>
+          <textarea
+            id="descricao"
+            rows="5"
+            placeholder="Descreva o conteúdo"
+            required
+          ></textarea>
+
+          <label for="data">
+            Ano ou data
+          </label>
+
+          <input
+            id="data"
+            type="text"
+            placeholder="Ex.: 2026"
+          >
+
+          <button type="submit">
+            Publicar conteúdo
+          </button>
+
         </form>
 
         <hr style="margin: 25px 0;">
 
         <h3>Conteúdos cadastrados</h3>
+
         <div id="lista-conteudos"></div>
 
         <hr style="margin: 25px 0;">
 
-        <h3>Alterar logomarca</h3>
-        <p>Selecione uma nova imagem para a identidade visual do site.</p>
+        <h3>Logomarca do site</h3>
 
-        <form id="form-logo">
-          <input
-            type="file"
-            id="arquivo-logo"
-            accept="image/png,image/jpeg,image/webp"
-            required
-          >
-          <button type="submit">Atualizar logomarca</button>
-        </form>
+        <p>
+          Para substituir a logomarca, atualize o arquivo
+          da imagem no repositório do GitHub, mantendo
+          o mesmo nome.
+        </p>
 
         <button type="button" onclick="sairAdmin()">
           Sair do painel
         </button>
+
       </div>
+
     </section>
 
   </main>
@@ -339,5 +431,5 @@
   <script type="module" src="./app.js"></script>
 
 </body>
-          </html>
+  </html>
   
