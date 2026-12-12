@@ -30,19 +30,18 @@ const configRef = doc(db, "configuracoes", "site");
 
 const $ = id => document.getElementById(id);
 
-const ADMIN_MODE =
-  new URLSearchParams(window.location.search).get("admin") === "1";
-
 const formulario = $("form-conteudo");
 const loginForm = $("login-form");
+const lista = $("lista-conteudos");
 const painel = $("painel-admin");
 const areaLogin = $("area-login");
 const secaoAdmin = $("administracao");
+const linkAdmin = $("link-admin");
 const publico = $("conteudos-publicos");
 const galeria = $("galeria-conteudos");
-const lista = $("lista-conteudos");
 
-let itensAtuais = [];
+const ADMIN_MODE =
+  new URLSearchParams(window.location.search).get("admin") === "1";
 
 const categorias = [
   { valor: "apresentacoes", nome: "Apresentações" },
@@ -78,29 +77,34 @@ const idsCores = {
   destaque: "cor-destaque"
 };
 
+let itensAtuais = [];
+
 // ==========================================
-// AUTENTICAÇÃO E ACESSO ADMINISTRATIVO
+// AUTORIZAÇÃO
 // ==========================================
 
 function ehAdministrador(user = auth.currentUser) {
   return Boolean(
     user &&
-    user.email &&
-    user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
+    user.email?.trim().toLowerCase() === ADMIN_EMAIL &&
     user.emailVerified === true
   );
 }
 
 function exigirAdmin() {
   if (!ADMIN_MODE || !ehAdministrador()) {
-    alert("Entre na área administrativa com a conta autorizada.");
+    alert("Acesso administrativo não autorizado.");
     return false;
   }
 
   return true;
 }
 
-function atualizarPainel(autorizado) {
+function atualizarPainel(user) {
+  if (!ADMIN_MODE) return;
+
+  const autorizado = ehAdministrador(user);
+
   if (areaLogin) {
     areaLogin.hidden = autorizado;
   }
@@ -109,118 +113,26 @@ function atualizarPainel(autorizado) {
     painel.hidden = !autorizado;
   }
 
+  if (linkAdmin) {
+    linkAdmin.hidden = false;
+  }
+
   if (autorizado) {
     montarEditorTextos();
-    carregarPersonalizacao();
     carregarConteudos();
   }
 }
-
-// A área administrativa só aparece quando o endereço contém ?admin=1.
-if (secaoAdmin) {
-  secaoAdmin.hidden = !ADMIN_MODE;
-}
-
-if ($("link-admin")) {
-  $("link-admin").hidden = !ADMIN_MODE;
-}
-
-// Acompanha a sessão do Firebase.
-onAuthStateChanged(auth, async user => {
-  if (!ADMIN_MODE) {
-    if (secaoAdmin) secaoAdmin.hidden = true;
-    return;
-  }
-
-  if (!user) {
-    atualizarPainel(false);
-    return;
-  }
-
-  try {
-    await reload(user);
-
-    if (!ehAdministrador(user)) {
-      await signOut(auth);
-      atualizarPainel(false);
-      alert("Esta conta não possui autorização administrativa.");
-      return;
-    }
-
-    atualizarPainel(true);
-
-  } catch (erro) {
-    console.error("Erro na autenticação:", erro);
-    atualizarPainel(false);
-  }
-});
-
-// Login
-loginForm?.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  if (!ADMIN_MODE) {
-    alert("Acesse primeiro o endereço administrativo.");
-    return;
-  }
-
-  const email = $("email").value.trim();
-  const senha = $("senha").value;
-  const botao = loginForm.querySelector('button[type="submit"]');
-
-  try {
-    botao.disabled = true;
-    botao.textContent = "Verificando acesso...";
-
-    const resultado = await signInWithEmailAndPassword(
-      auth,
-      email,
-      senha
-    );
-
-    await reload(resultado.user);
-
-    if (!ehAdministrador(resultado.user)) {
-      await signOut(auth);
-      throw new Error(
-        "Use o e-mail administrativo verificado para entrar."
-      );
-    }
-
-    atualizarPainel(true);
-    loginForm.reset();
-
-    alert("Acesso administrativo autorizado!");
-
-  } catch (erro) {
-    console.error(erro);
-    alert("Não foi possível entrar: " + erro.message);
-
-  } finally {
-    botao.disabled = false;
-    botao.textContent = "Entrar";
-  }
-});
-
-// Sair
-$("botao-sair")?.addEventListener("click", async () => {
-  try {
-    await signOut(auth);
-    atualizarPainel(false);
-    alert("Você saiu da administração.");
-  } catch (erro) {
-    alert("Erro ao sair: " + erro.message);
-  }
-});
 
 // ==========================================
 // CATEGORIAS
 // ==========================================
 
 function nomeCategoria(valor) {
-  const nova = categorias.find(c => c.valor === valor);
+  const categoria = categorias.find(
+    item => item.valor === valor
+  );
 
-  if (nova) return nova.nome;
+  if (categoria) return categoria.nome;
 
   return categoriasAntigas[valor] || valor || "Outros";
 }
@@ -232,8 +144,10 @@ function preencherCategorias(select, atual = "") {
 
   categorias.forEach(categoria => {
     const opcao = document.createElement("option");
+
     opcao.value = categoria.valor;
     opcao.textContent = categoria.nome;
+
     select.appendChild(opcao);
   });
 
@@ -242,15 +156,17 @@ function preencherCategorias(select, atual = "") {
     !categorias.some(c => c.valor === atual)
   ) {
     const opcao = document.createElement("option");
+
     opcao.value = atual;
     opcao.textContent = nomeCategoria(atual);
+
     select.appendChild(opcao);
   }
 
-  if (atual) select.value = atual;
+  if (atual) {
+    select.value = atual;
+  }
 }
-
-preencherCategorias($("categoria"));
 
 // ==========================================
 // FOTOGRAFIAS
@@ -274,6 +190,7 @@ async function comprimirImagem(arquivo) {
       imagem.onerror = () => reject(
         new Error("Não foi possível abrir a fotografia.")
       );
+
       imagem.src = url;
     });
 
@@ -291,6 +208,10 @@ async function comprimirImagem(arquivo) {
 
     const contexto = canvas.getContext("2d");
 
+    if (!contexto) {
+      throw new Error("Não foi possível processar a imagem.");
+    }
+
     contexto.drawImage(
       imagem,
       0,
@@ -307,14 +228,16 @@ async function comprimirImagem(arquivo) {
         canvas.toBlob(resolve, "image/jpeg", qualidade);
       });
 
-      if (blob && blob.size <= 430 * 1024) break;
+      if (blob && blob.size <= 430 * 1024) {
+        break;
+      }
 
       qualidade -= 0.08;
     }
 
     if (!blob || blob.size > 430 * 1024) {
       throw new Error(
-        "A fotografia ficou muito grande. Escolha outra imagem."
+        "A imagem ficou muito grande. Escolha outra fotografia."
       );
     }
 
@@ -322,6 +245,7 @@ async function comprimirImagem(arquivo) {
       const leitor = new FileReader();
 
       leitor.onload = () => resolve(leitor.result);
+
       leitor.onerror = () => reject(
         new Error("Não foi possível processar a fotografia.")
       );
@@ -335,7 +259,7 @@ async function comprimirImagem(arquivo) {
 }
 
 // ==========================================
-// TEXTOS DO SITE
+// PERSONALIZAÇÃO DOS TEXTOS
 // ==========================================
 
 function obterTextosPadrao() {
@@ -356,51 +280,13 @@ function aplicarTextos(textos = {}) {
   document.querySelectorAll("[data-edit-key]").forEach(elemento => {
     const chave = elemento.dataset.editKey;
 
-    if (Object.prototype.hasOwnProperty.call(textos, chave)) {
+    if (
+      Object.prototype.hasOwnProperty.call(textos, chave)
+    ) {
       elemento.textContent = textos[chave];
     }
   });
 }
-
-function montarEditorTextos() {
-  const editor = $("editor-textos");
-
-  if (!editor) return;
-
-  editor.replaceChildren();
-
-  const textos = obterTextosPadrao();
-
-  Object.entries(textos).forEach(([chave, valor]) => {
-    const grupo = document.createElement("div");
-    grupo.className = "editor-campo";
-
-    const label = document.createElement("label");
-    label.textContent = chave;
-
-    const campo = document.createElement("textarea");
-    campo.rows = 2;
-    campo.value = valor;
-    campo.dataset.textoEditor = chave;
-
-    grupo.append(label, campo);
-    editor.appendChild(grupo);
-  });
-}
-
-function lerEditorTextos() {
-  const textos = {};
-
-  document.querySelectorAll("[data-texto-editor]").forEach(campo => {
-    textos[campo.dataset.textoEditor] = campo.value;
-  });
-
-  return textos;
-}
-
-// ==========================================
-// CORES, LOGOMARCA E INSTAGRAM
-// ==========================================
 
 function aplicarCores(cores = {}) {
   Object.entries(mapaCores).forEach(([chave, variavel]) => {
@@ -449,7 +335,8 @@ async function carregarPersonalizacao() {
     }
 
     if ($("editor-instagram")) {
-      $("editor-instagram").value = config.instagramUrl || "";
+      $("editor-instagram").value =
+        config.instagramUrl || "";
     }
 
     Object.entries(idsCores).forEach(([chave, id]) => {
@@ -458,52 +345,100 @@ async function carregarPersonalizacao() {
       }
     });
 
-    montarEditorTextos();
-
   } catch (erro) {
     console.error("Erro ao carregar personalização:", erro);
   }
 }
 
-// Salvar personalização
-$("salvar-personalizacao")?.addEventListener("click", async () => {
-  if (!exigirAdmin()) return;
+// ==========================================
+// EDITOR DE TEXTOS
+// ==========================================
 
-  try {
-    const textos = lerEditorTextos();
-    const cores = {};
+function montarEditorTextos() {
+  const editor = $("editor-textos");
 
-    Object.entries(idsCores).forEach(([chave, id]) => {
-      cores[chave] = $(id)?.value || "";
-    });
+  if (!editor) return;
 
-    const logoUrl = $("editor-logo")?.value.trim() || "";
-    const instagramUrl =
-      $("editor-instagram")?.value.trim() || "";
+  editor.replaceChildren();
 
-    await setDoc(configRef, {
-      textos,
-      textosPadrao: textos,
-      cores,
-      logoUrl,
-      instagramUrl,
-      atualizadoEm: new Date().toISOString()
-    }, { merge: true });
+  const textos = obterTextosPadrao();
 
-    aplicarTextos(textos);
-    aplicarCores(cores);
-    aplicarLogoInstagram({ logoUrl, instagramUrl });
+  Object.entries(textos).forEach(([chave, valor]) => {
+    const grupo = document.createElement("div");
+    grupo.className = "editor-campo";
 
-    alert("Personalização salva com sucesso!");
+    const label = document.createElement("label");
+    label.textContent = chave;
 
-  } catch (erro) {
-    console.error(erro);
-    alert("Erro ao salvar personalização: " + erro.message);
-  }
-});
+    const campo = document.createElement("textarea");
+    campo.rows = 2;
+    campo.value = valor;
+    campo.dataset.textoEditor = chave;
+
+    grupo.append(label, campo);
+    editor.appendChild(grupo);
+  });
+}
+
+function lerEditorTextos() {
+  const textos = {};
+
+  document.querySelectorAll("[data-texto-editor]").forEach(campo => {
+    textos[campo.dataset.textoEditor] = campo.value;
+  });
+
+  return textos;
+}
 
 // ==========================================
-// CARTÕES DE PUBLICAÇÃO
+// SALVAR PERSONALIZAÇÃO
+// ==========================================
+
+$("salvar-personalizacao")?.addEventListener(
+  "click",
+  async () => {
+    if (!exigirAdmin()) return;
+
+    try {
+      const textos = lerEditorTextos();
+      const cores = {};
+
+      Object.entries(idsCores).forEach(([chave, id]) => {
+        cores[chave] = $(id)?.value || "";
+      });
+
+      const logoUrl = $("editor-logo")?.value.trim() || "";
+      const instagramUrl =
+        $("editor-instagram")?.value.trim() || "";
+
+      await setDoc(
+        configRef,
+        {
+          textos,
+          textosPadrao: textos,
+          cores,
+          logoUrl,
+          instagramUrl,
+          atualizadoEm: new Date().toISOString()
+        },
+        { merge: true }
+      );
+
+      aplicarTextos(textos);
+      aplicarCores(cores);
+      aplicarLogoInstagram({ logoUrl, instagramUrl });
+
+      alert("Personalização salva com sucesso!");
+
+    } catch (erro) {
+      console.error(erro);
+      alert("Erro ao salvar personalização: " + erro.message);
+    }
+  }
+);
+
+// ==========================================
+// CARTÃO DE PUBLICAÇÃO
 // ==========================================
 
 function criarCartao(item) {
@@ -514,9 +449,11 @@ function criarCartao(item) {
 
   if (imagemFonte) {
     const imagem = document.createElement("img");
+
     imagem.src = imagemFonte;
-    imagem.alt = item.titulo || "Fotografia do projeto";
+    imagem.alt = item.titulo || "Fotografia do Portitech Sapiens";
     imagem.loading = "lazy";
+
     card.appendChild(imagem);
   }
 
@@ -547,11 +484,15 @@ formulario?.addEventListener("submit", async event => {
 
   if (!exigirAdmin()) return;
 
-  const botao = formulario.querySelector('button[type="submit"]');
+  const botao = formulario.querySelector(
+    'button[type="submit"]'
+  );
 
   try {
-    botao.disabled = true;
-    botao.textContent = "Preparando publicação...";
+    if (botao) {
+      botao.disabled = true;
+      botao.textContent = "Preparando publicação...";
+    }
 
     const titulo = $("titulo").value.trim();
     const descricao = $("descricao").value.trim();
@@ -565,14 +506,16 @@ formulario?.addEventListener("submit", async event => {
     let imagemBase64 = "";
     let imagemUrl = $("imagemUrl").value.trim();
 
-    const arquivo = $("imagemArquivo").files[0];
+    const arquivo = $("imagemArquivo")?.files?.[0];
 
     if (arquivo) {
       imagemBase64 = await comprimirImagem(arquivo);
       imagemUrl = "";
     }
 
-    botao.textContent = "Salvando conteúdo...";
+    if (botao) {
+      botao.textContent = "Salvando conteúdo...";
+    }
 
     await addDoc(conteudosRef, {
       categoria,
@@ -596,8 +539,10 @@ formulario?.addEventListener("submit", async event => {
     alert("Erro ao publicar: " + erro.message);
 
   } finally {
-    botao.disabled = false;
-    botao.textContent = "Publicar conteúdo";
+    if (botao) {
+      botao.disabled = false;
+      botao.textContent = "Publicar conteúdo";
+    }
   }
 });
 
@@ -646,6 +591,10 @@ function criarFormularioEdicao(item) {
   foto.type = "file";
   foto.accept = "image/*";
 
+  const aviso = document.createElement("small");
+  aviso.textContent =
+    "Se não selecionar uma nova imagem, a fotografia atual será mantida.";
+
   const salvar = document.createElement("button");
   salvar.type = "button";
   salvar.textContent = "Salvar alterações";
@@ -654,7 +603,9 @@ function criarFormularioEdicao(item) {
   cancelar.type = "button";
   cancelar.textContent = "Cancelar";
 
-  cancelar.addEventListener("click", () => editor.remove());
+  cancelar.addEventListener("click", () => {
+    editor.remove();
+  });
 
   salvar.addEventListener("click", async () => {
     if (!exigirAdmin()) return;
@@ -678,6 +629,7 @@ function criarFormularioEdicao(item) {
       if (foto.files[0]) {
         atualizacao.imagemBase64 =
           await comprimirImagem(foto.files[0]);
+
         atualizacao.imagemUrl = "";
       }
 
@@ -711,6 +663,7 @@ function criarFormularioEdicao(item) {
     labelData,
     data,
     labelFoto,
+    aviso,
     foto,
     salvar,
     cancelar
@@ -726,9 +679,11 @@ function criarFormularioEdicao(item) {
 async function excluirPublicacao(item) {
   if (!exigirAdmin()) return;
 
-  if (!confirm("Deseja realmente excluir esta publicação?")) {
-    return;
-  }
+  const confirmar = confirm(
+    "Deseja realmente excluir esta publicação?"
+  );
+
+  if (!confirmar) return;
 
   try {
     await deleteDoc(doc(db, "conteudos", item.id));
@@ -752,12 +707,16 @@ async function moverPublicacao(indice, direcao) {
 
   const destino = indice + direcao;
 
-  if (destino < 0 || destino >= itensAtuais.length) return;
+  if (destino < 0 || destino >= itensAtuais.length) {
+    return;
+  }
 
   const copia = [...itensAtuais];
 
-  [copia[indice], copia[destino]] =
-    [copia[destino], copia[indice]];
+  const temporario = copia[indice];
+
+  copia[indice] = copia[destino];
+  copia[destino] = temporario;
 
   try {
     for (let i = 0; i < copia.length; i++) {
@@ -776,7 +735,7 @@ async function moverPublicacao(indice, direcao) {
 }
 
 // ==========================================
-// GERENCIAR PUBLICAÇÕES
+// GERENCIADOR ADMINISTRATIVO
 // ==========================================
 
 function montarListaAdministrativa(itens) {
@@ -856,4 +815,57 @@ async function carregarConteudos() {
       ...documento.data()
     }));
 
-    itens.sort((a
+    itens.sort((a, b) => {
+      const ordemA = Number(a.ordem);
+      const ordemB = Number(b.ordem);
+
+      if (
+        Number.isFinite(ordemA) &&
+        Number.isFinite(ordemB) &&
+        ordemA !== ordemB
+      ) {
+        return ordemA - ordemB;
+      }
+
+      return String(b.criadoEm || "").localeCompare(
+        String(a.criadoEm || "")
+      );
+    });
+
+    itensAtuais = itens;
+
+    // CONTEÚDOS PÚBLICOS
+
+    if (publico) {
+      publico.replaceChildren();
+
+      if (itens.length === 0) {
+        publico.textContent =
+          "Ainda não há conteúdos publicados.";
+      }
+
+      categorias.forEach(categoria => {
+        const grupoItens = itens.filter(
+          item => item.categoria === categoria.valor
+        );
+
+        if (grupoItens.length === 0) return;
+
+        const grupo = document.createElement("div");
+        grupo.className = "grupo-categoria";
+
+        const tituloGrupo = document.createElement("h3");
+        tituloGrupo.textContent = categoria.nome;
+
+        const grade = document.createElement("div");
+        grade.className = "conteudos";
+
+        grupoItens.forEach(item => {
+          grade.appendChild(criarCartao(item));
+        });
+
+        grupo.append(tituloGrupo, grade);
+        publico.appendChild(grupo);
+      });
+
+      // PRESERVAR CATEGORIAS ANTIGA
