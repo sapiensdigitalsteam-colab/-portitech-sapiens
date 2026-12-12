@@ -1,18 +1,35 @@
 
 import { auth, db } from "./firebase-config.js";
+
 import {
-  collection, addDoc, getDocs, doc, deleteDoc, updateDoc, getDoc, setDoc
+  collection,
+  addDoc,
+  getDocs,
+  doc,
+  deleteDoc,
+  updateDoc,
+  getDoc,
+  setDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
 import {
-  onAuthStateChanged, signInWithEmailAndPassword, signOut, reload
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+  reload
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 // PORTITECH SAPIENS — aplicação principal
+
 const ADMIN_EMAIL = "sapiens.digital.steam@gmail.com";
+
 const conteudosRef = collection(db, "conteudos");
 const configRef = doc(db, "configuracoes", "site");
+
 const $ = id => document.getElementById(id);
-const ADMIN_MODE = new URLSearchParams(location.search).get("admin") === "1";
+
+const ADMIN_MODE =
+  new URLSearchParams(location.search).get("admin") === "1";
 
 const formulario = $("form-conteudo");
 const loginForm = $("login-form");
@@ -74,6 +91,7 @@ function exigirAdmin() {
     alert("Acesso administrativo não autorizado.");
     return false;
   }
+
   return true;
 }
 
@@ -133,6 +151,7 @@ async function comprimirImagem(arquivo) {
     );
 
     const canvas = document.createElement("canvas");
+
     canvas.width = Math.max(1, Math.round(imagem.width * escala));
     canvas.height = Math.max(1, Math.round(imagem.height * escala));
 
@@ -178,7 +197,6 @@ async function comprimirImagem(arquivo) {
 
       leitor.readAsDataURL(blob);
     });
-
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -225,6 +243,7 @@ function aplicarLogoInstagram(config = {}) {
   if (config.instagramUrl) {
     ["link-instagram", "instagram-rodape"].forEach(id => {
       const el = $(id);
+
       if (el) el.href = config.instagramUrl;
     });
   }
@@ -261,7 +280,6 @@ async function carregarPersonalizacao() {
         $(id).value = personalizacaoAtual.cores[chave];
       }
     });
-
   } catch (erro) {
     console.error("Erro ao carregar personalização:", erro);
   }
@@ -343,7 +361,6 @@ $("salvar-personalizacao")?.addEventListener("click", async () => {
     aplicarLogoInstagram({ logoUrl, instagramUrl });
 
     alert("Personalização salva com sucesso!");
-
   } catch (erro) {
     console.error(erro);
     alert("Erro ao salvar personalização: " + erro.message);
@@ -381,7 +398,6 @@ function criarCartao(item) {
 
   return card;
 }
-
 
 const formularioConteudo = formulario;
 
@@ -441,11 +457,9 @@ formularioConteudo?.addEventListener("submit", async event => {
     await carregarConteudos();
 
     alert("Conteúdo publicado com sucesso!");
-
   } catch (erro) {
     console.error(erro);
     alert("Erro ao publicar: " + erro.message);
-
   } finally {
     if (botao) {
       botao.disabled = false;
@@ -506,7 +520,6 @@ function criarFormularioEdicao(item) {
   const cancelar = document.createElement("button");
   cancelar.type = "button";
   cancelar.textContent = "Cancelar";
-
   cancelar.addEventListener("click", () => editor.remove());
 
   salvar.addEventListener("click", async () => {
@@ -543,11 +556,9 @@ function criarFormularioEdicao(item) {
       alert("Publicação atualizada com sucesso!");
 
       await carregarConteudos();
-
     } catch (erro) {
       console.error(erro);
       alert("Erro ao editar: " + erro.message);
-
     } finally {
       salvar.disabled = false;
       salvar.textContent = "Salvar alterações";
@@ -587,7 +598,6 @@ async function excluirPublicacao(item) {
     alert("Publicação excluída.");
 
     await carregarConteudos();
-
   } catch (erro) {
     console.error(erro);
     alert("Erro ao excluir: " + erro.message);
@@ -615,7 +625,6 @@ async function moverPublicacao(indice, direcao) {
     }
 
     await carregarConteudos();
-
   } catch (erro) {
     console.error(erro);
     alert("Não foi possível alterar a ordem: " + erro.message);
@@ -685,6 +694,8 @@ function montarListaAdministrativa(itens) {
   });
 }
 
+// FUNÇÃO CORRIGIDA: CARREGAMENTO DE CONTEÚDOS
+
 async function carregarConteudos() {
   try {
     const resultado = await getDocs(conteudosRef);
@@ -741,22 +752,15 @@ async function carregarConteudos() {
           grade.appendChild(criarCartao(item));
         });
 
-          } catch (erro) {
-    console.error("Erro ao carregar conteúdos:", erro);
+        grupo.append(tituloGrupo, grade);
+        publico.appendChild(grupo);
+      });
 
-    
-  } catch (erro) {
-    console.error("Erro ao carregar conteúdos:", erro);
-
-    if (publico) {
-      publico.textContent =
-        "Não foi possível carregar os conteúdos. Tente novamente mais tarde.";
-    }
-
-    if (galeria) {
-      galeria.textContent =
-        "Não foi possível carregar a galeria.";
-    }
+      const antigas = itens.filter(
+        item => !categorias.some(
+          categoria => categoria.valor === item.categoria
+        )
+      );
 
       if (antigas.length) {
         const grupo = document.createElement("div");
@@ -797,9 +801,9 @@ async function carregarConteudos() {
     if (ehAdministrador()) {
       montarListaAdministrativa(itens);
     }
+  } catch (erro) {
+    console.error("Erro ao carregar conteúdos:", erro);
 
-  } grupo.append(tituloGrupo, grade);
-publico.appendChild(grupo);
     if (publico) {
       publico.textContent =
         "Não foi possível carregar os conteúdos. Tente novamente mais tarde.";
@@ -813,6 +817,7 @@ publico.appendChild(grupo);
 }
 
 // A área administrativa só é mostrada no endereço com ?admin=1.
+
 if (secaoAdmin) {
   secaoAdmin.hidden = !ADMIN_MODE;
 }
@@ -828,91 +833,4 @@ loginForm?.addEventListener("submit", async event => {
 
   if (!ADMIN_MODE) return;
 
-  const email = $("email").value.trim().toLowerCase();
-  const senha = $("senha").value;
-
-  if (email !== ADMIN_EMAIL) {
-    alert("Este e-mail não está autorizado.");
-    return;
-  }
-
-  const botao = loginForm.querySelector(
-    'button[type="submit"]'
-  );
-
-  try {
-    if (botao) {
-      botao.disabled = true;
-      botao.textContent = "Entrando...";
-    }
-
-    const credencial = await signInWithEmailAndPassword(
-      auth,
-      email,
-      senha
-    );
-
-    await reload(credencial.user);
-
-    if (!ehAdministrador(credencial.user)) {
-      await signOut(auth);
-
-      throw new Error(
-        "O e-mail precisa estar verificado para acessar o painel."
-      );
-    }
-
-    loginForm.reset();
-
-  } catch (erro) {
-    console.error("Erro no login:", erro);
-    alert("Não foi possível entrar: " + erro.message);
-
-  } finally {
-    if (botao) {
-      botao.disabled = false;
-      botao.textContent = "Entrar";
-    }
-  }
-});
-
-$("botao-sair")?.addEventListener("click", async () => {
-  try {
-    await signOut(auth);
-    location.href = location.pathname;
-
-  } catch (erro) {
-    console.error(erro);
-    alert("Não foi possível sair: " + erro.message);
-  }
-});
-
-onAuthStateChanged(auth, async user => {
-  const autorizado = ADMIN_MODE && ehAdministrador(user);
-
-  if (areaLogin) {
-    areaLogin.hidden = autorizado;
-  }
-
-  if (painel) {
-    painel.hidden = !autorizado;
-  }
-
-  if (linkAdmin) {
-    linkAdmin.hidden = !autorizado;
-  }
-
-  if (autorizado) {
-    await carregarPersonalizacao();
-    montarEditorTextos();
-    preencherCategorias($("categoria"));
-    await carregarConteudos();
-  }
-});
-
-// Visitantes também recebem a personalização e os conteúdos públicos.
-await carregarPersonalizacao();
-await carregarConteudos();
-
-console.log("Portitech Sapiens carregado com sucesso.");
-    
+  const email = $("email").value.trim
