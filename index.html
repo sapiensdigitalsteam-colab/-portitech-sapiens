@@ -2,389 +2,184 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#315C45">
-  <title>Portitech Sapiens | Educação STEAM</title>
-
-  <style>
-    :root {
-      --verde-principal: #315C45;
-      --verde-botoes: #315C45;
-      --verde-menu: #DCE7D9;
-      --fundo-pagina: #EAF0E6;
-      --cor-texto: #294536;
-      --cor-secoes: #FFFFFF;
-      --cor-destaque: #66866A;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: Arial, sans-serif;
-      background: var(--fundo-pagina);
-      color: var(--cor-texto);
-      line-height: 1.6;
-    }
-
-    header {
-      background: white;
-      padding: 18px 5%;
-      border-bottom: 3px solid var(--verde-principal);
-    }
-
-    .identidade-site {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-    }
-
-    #logo-site {
-      width: 85px;
-      height: 85px;
-      object-fit: contain;
-    }
-
-    header h1 {
-      color: var(--verde-principal);
-      font-size: 25px;
-    }
-
-    nav {
-      background: var(--verde-menu);
-      padding: 13px 5%;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-    }
-
-    nav a {
-      color: var(--verde-principal);
-      text-decoration: none;
-      font-weight: bold;
-    }
-
-    nav a:hover { text-decoration: underline; }
-
-    .banner {
-      padding: 75px 8%;
-      text-align: center;
-      background: var(--verde-principal);
-      color: white;
-    }
-
-    .banner h2 {
-      font-size: 34px;
-      margin-bottom: 15px;
-    }
-
-    main {
-      max-width: 1100px;
-      margin: auto;
-      padding: 25px 18px;
-    }
-
-    section {
-      background: var(--cor-secoes);
-      padding: 28px;
-      margin-bottom: 22px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px #00000010;
-      scroll-margin-top: 15px;
-    }
-
-    section h2 {
-      color: var(--verde-principal);
-      margin-bottom: 15px;
-    }
-
-    .conteudos {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 15px;
-      margin-top: 15px;
-    }
-
-    .conteudo-card {
-      background: var(--fundo-pagina);
-      padding: 18px;
-      border-radius: 10px;
-      border-left: 4px solid var(--cor-destaque);
-      overflow-wrap: anywhere;
-    }
-
-    .conteudo-card h3 {
-      color: var(--verde-principal);
-      margin-bottom: 8px;
-    }
-
-    .conteudo-card img {
-      width: 100%;
-      border-radius: 8px;
-      margin-bottom: 10px;
-    }
-
-    input, textarea, select {
-      width: 100%;
-      padding: 12px;
-      margin: 8px 0 14px;
-      border: 1px solid #b9cbb9;
-      border-radius: 7px;
-      font: inherit;
-    }
-
-    button, .botao-instagram {
-      display: inline-block;
-      background: var(--verde-botoes);
-      color: white;
-      border: none;
-      border-radius: 7px;
-      padding: 12px 18px;
-      cursor: pointer;
-      font-weight: bold;
-      text-decoration: none;
-    }
-
-    button:hover, .botao-instagram:hover {
-      background: #244735;
-    }
-
-    .botao-excluir {
-      background: #9b3939;
-      margin-top: 10px;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-
-    #lista-conteudos { margin-top: 15px; }
-
-    footer {
-      background: var(--verde-principal);
-      color: white;
-      padding: 25px;
-      text-align: center;
-    }
-
-    footer a { margin-top: 12px; }
-
-    @media (max-width: 600px) {
-      .banner h2 { font-size: 26px; }
-      #logo-site { width: 65px; height: 65px; }
-      header h1 { font-size: 20px; }
-      section { padding: 20px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#315C45">
+<title>Portitech Sapiens</title>
+<style>
+:root {
+  --verde-principal:#315C45;
+  --verde-botoes:#315C45;
+  --verde-menu:#DCE7D9;
+  --fundo-pagina:#EAF0E6;
+  --cor-texto:#294536;
+  --cor-secoes:#FFFFFF;
+  --cor-destaque:#66866A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--fundo-pagina);color:var(--cor-texto);line-height:1.6}
+header{background:white;padding:18px 5%;border-bottom:3px solid var(--verde-principal)}
+.identidade-site{display:flex;align-items:center;gap:15px}
+#logo-site{width:85px;height:85px;object-fit:contain}
+header h1{color:var(--verde-principal);font-size:25px}
+nav{background:var(--verde-menu);padding:13px 5%;display:flex;flex-wrap:wrap;gap:18px}
+nav a{color:var(--verde-principal);text-decoration:none;font-weight:bold}
+.banner{padding:70px 8%;text-align:center;background:var(--verde-principal);color:white}
+.banner h2{font-size:34px;margin-bottom:15px}
+main{max-width:1100px;margin:auto;padding:25px 18px}
+section{background:var(--cor-secoes);padding:28px;margin-bottom:22px;border-radius:12px;box-shadow:0 2px 8px #00000010;scroll-margin-top:15px}
+section h2{color:var(--verde-principal);margin-bottom:15px}
+.conteudos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px;margin-top:15px}
+.conteudo-card{background:var(--fundo-pagina);padding:18px;border-radius:10px;border-left:4px solid var(--cor-destaque);overflow-wrap:anywhere}
+.conteudo-card h3{color:var(--verde-principal);margin-bottom:8px}
+.conteudo-card img{width:100%;border-radius:8px;margin-bottom:10px}
+input,textarea,select{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #b9cbb9;border-radius:7px;font:inherit}
+button,.botao-instagram{display:inline-block;background:var(--verde-botoes);color:white;border:0;border-radius:7px;padding:12px 18px;cursor:pointer;font-weight:bold;text-decoration:none}
+.botao-excluir{background:#9b3939;margin-top:10px}
+footer{background:var(--verde-principal);color:white;padding:25px;text-align:center}
+[hidden]{display:none!important}
+.editor-campo{background:var(--fundo-pagina);padding:12px;margin:12px 0;border-radius:8px}
+.editor-campo label{font-weight:bold}
+.editor-campo small{display:block;color:#52695a}
+@media(max-width:600px){.banner h2{font-size:26px}#logo-site{width:65px;height:65px}header h1{font-size:20px}section{padding:20px}}
+</style>
 </head>
-
 <body>
 
-  <header>
-    <div class="identidade-site">
-      <img
-        id="logo-site"
-        src="https://raw.githubusercontent.com/sapiensdigitalsteam-colab/-portitech-sapiens/main/file_00000000ef28820eb0ebbcdd94f21bbb.png"
-        alt="Logomarca Portitech Sapiens"
-      >
-      <div>
-        <h1>Portitech Sapiens</h1>
-        <p>Educação STEAM</p>
-      </div>
+<header>
+  <div class="identidade-site">
+    <img id="logo-site" src="https://raw.githubusercontent.com/sapiensdigitalsteam-colab/-portitech-sapiens/main/file_00000000ef28820eb0ebbcdd94f21bbb.png" alt="Logomarca">
+    <div>
+      <h1 data-edit-key="nomeSite">Portitech Sapiens</h1>
+      <p data-edit-key="subtituloSite">Educação STEAM</p>
     </div>
-  </header>
-
-  <nav>
-    <a href="#inicio">Início</a>
-    <a href="#sobre">Sobre</a>
-    <a href="#projetos">Projetos</a>
-    <a href="#trajetoria">Trajetória</a>
-    <a href="#galeria">Galeria</a>
-    <a href="#contato">Contato</a>
-    <a
-      id="link-admin"
-      href="?admin=1#administracao"
-      hidden
-    >Administração</a>
-  </nav>
-
-  <div class="banner" id="inicio">
-    <h2>Conhecimento, tecnologia e inovação</h2>
-    <p>
-      Uma trajetória construída por meio da educação,
-      pesquisa e criatividade.
-    </p>
   </div>
+</header>
 
-  <main>
-    <section id="sobre">
-      <h2>Sobre o Portitech Sapiens</h2>
-      <p>
-        O Portitech Sapiens é um espaço digital dedicado
-        a apresentar a história, as experiências e as
-        conquistas do grupo.
-        Um ambiente de valorização da educação STEAM,
-        da ciência, da tecnologia e da inovação.
-      </p>
-    </section>
+<nav>
+  <a href="#inicio" data-edit-key="menuInicio">Início</a>
+  <a href="#sobre" data-edit-key="menuSobre">Sobre</a>
+  <a href="#projetos" data-edit-key="menuProjetos">Projetos</a>
+  <a href="#trajetoria" data-edit-key="menuTrajetoria">Trajetória</a>
+  <a href="#galeria" data-edit-key="menuGaleria">Galeria</a>
+  <a href="#contato" data-edit-key="menuContato">Contato</a>
+  <a id="link-admin" href="?admin=1#administracao" hidden>Administração</a>
+</nav>
 
-    <section id="projetos">
-      <h2>Projetos</h2>
-      <p>Conheça os projetos desenvolvidos pelo grupo.</p>
-      <div id="conteudos-publicos" class="conteudos">
-        <p>Carregando conteúdos...</p>
-      </div>
-    </section>
+<div class="banner" id="inicio">
+  <h2 data-edit-key="tituloInicio">Conhecimento, tecnologia e inovação</h2>
+  <p data-edit-key="textoInicio">Uma trajetória construída por meio da educação, pesquisa e criatividade.</p>
+</div>
 
-    <section id="trajetoria">
-      <h2>Nossa trajetória</h2>
-      <p>
-        Registros das etapas, experiências, participações,
-        eventos e conquistas ao longo da caminhada.
-      </p>
-    </section>
+<main>
+  <section id="sobre">
+    <h2 data-edit-key="tituloSobre">Sobre o Portitech Sapiens</h2>
+    <p data-edit-key="textoSobre">O Portitech Sapiens é um espaço digital dedicado a apresentar a história, as experiências e as conquistas do grupo. Um ambiente de valorização da educação STEAM, da ciência, da tecnologia e da inovação.</p>
+  </section>
 
-    <section id="galeria">
-      <h2>Galeria</h2>
-      <p>
-        Fotografias e registros das atividades do grupo.
-      </p>
-    </section>
+  <section id="projetos">
+    <h2 data-edit-key="tituloProjetos">Projetos</h2>
+    <p data-edit-key="textoProjetos">Conheça os projetos desenvolvidos pelo grupo.</p>
+    <div id="conteudos-publicos" class="conteudos">Carregando conteúdos...</div>
+  </section>
 
-    <section id="contato">
-      <h2>Contato</h2>
-      <p>Entre em contato com o projeto pelo e-mail:</p>
-      <p>sapiens.digital.steam@gmail.com</p>
-      <p style="margin-top:18px;">
-        Acompanhe também nossas atividades no Instagram:
-      </p>
-      <a
-        class="botao-instagram"
-        href="https://www.instagram.com/osapiensedu.stem?dmpr=b245emI0eGJldjQw"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Instagram do Projeto
-      </a>
-    </section>
+  <section id="trajetoria">
+    <h2 data-edit-key="tituloTrajetoria">Nossa trajetória</h2>
+    <p data-edit-key="textoTrajetoria">Registros das etapas, experiências, participações, eventos e conquistas ao longo da caminhada.</p>
+  </section>
 
-    <section id="administracao" hidden>
-      <h2>Painel administrativo</h2>
-      <p>
-        Área exclusiva para gerenciamento dos conteúdos
-        do Portitech Sapiens.
-      </p>
+  <section id="galeria">
+    <h2 data-edit-key="tituloGaleria">Galeria</h2>
+    <p data-edit-key="textoGaleria">Fotografias e registros das atividades do grupo.</p>
+    <div id="galeria-conteudos" class="conteudos"></div>
+  </section>
 
-      <div id="area-login">
-        <form id="login-form">
-          <label for="email">E-mail do administrador</label>
-          <input
-            type="email"
-            id="email"
-            placeholder="Digite seu e-mail"
-            required
-          >
+  <section id="contato">
+    <h2 data-edit-key="tituloContato">Contato</h2>
+    <p data-edit-key="textoContato">Entre em contato com o projeto pelo e-mail:</p>
+    <p data-edit-key="emailContato">sapiens.digital.steam@gmail.com</p>
+    <p data-edit-key="textoInstagram">Acompanhe também nossas atividades no Instagram:</p>
+    <a id="link-instagram" class="botao-instagram" href="https://www.instagram.com/osapiensedu.stem/" target="_blank" rel="noopener noreferrer" data-edit-key="botaoInstagram">Instagram do Projeto</a>
+  </section>
 
-          <label for="senha">Senha</label>
-          <input
-            type="password"
-            id="senha"
-            placeholder="Digite sua senha"
-            required
-          >
+  <section id="administracao" hidden>
+    <h2>Painel administrativo</h2>
 
-          <button type="submit">Entrar</button>
-        </form>
-      </div>
+    <div id="area-login">
+      <form id="login-form">
+        <label for="email">E-mail do administrador</label>
+        <input type="email" id="email" required>
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" required>
+        <button type="submit">Entrar</button>
+      </form>
+    </div>
 
-      <div id="painel-admin" hidden>
-        <h3>Gerenciar conteúdos</h3>
+    <div id="painel-admin" hidden>
+      <h3>Gerenciar conteúdos</h3>
+      <form id="form-conteudo">
+        <label for="categoria">Categoria</label>
+        <select id="categoria" required>
+          <option value="projetos">Projetos</option>
+          <option value="eventos">Eventos</option>
+          <option value="premiacoes">Premiações</option>
+          <option value="participacoes">Participações</option>
+          <option value="viagens">Viagens</option>
+        </select>
+        <label for="titulo">Título</label>
+        <input id="titulo" required>
+        <label for="descricao">Descrição</label>
+        <textarea id="descricao" rows="4" required></textarea>
+        <label for="data">Data ou ano</label>
+        <input id="data">
+        <label for="imagemUrl">Link da imagem</label>
+        <input id="imagemUrl" type="url">
+        <button type="submit">Publicar conteúdo</button>
+      </form>
 
-        <form id="form-conteudo">
-          <label for="categoria">Categoria</label>
-          <select id="categoria" required>
-            <option value="projetos">Projetos</option>
-            <option value="eventos">Eventos</option>
-            <option value="premiacoes">Premiações</option>
-            <option value="participacoes">Participações</option>
-            <option value="viagens">Viagens</option>
-          </select>
+      <div id="lista-conteudos"></div>
 
-          <label for="titulo">Título</label>
-          <input
-            id="titulo"
-            type="text"
-            placeholder="Título do conteúdo"
-            required
-          >
+      <hr style="margin:25px 0">
+      <h3>Personalizar todos os textos do site</h3>
+      <p>Altere os textos, títulos, descrições e nomes do menu. Depois salve para publicar.</p>
+      <div id="editor-textos"></div>
 
-          <label for="descricao">Descrição</label>
-          <textarea
-            id="descricao"
-            rows="5"
-            placeholder="Descreva o conteúdo"
-            required
-          ></textarea>
+      <hr style="margin:25px 0">
+      <h3>Personalizar imagens e redes sociais</h3>
+      <label for="editor-logo">Endereço da imagem da logomarca</label>
+      <input id="editor-logo" type="url">
+      <label for="editor-instagram">Endereço do Instagram</label>
+      <input id="editor-instagram" type="url">
 
-          <label for="data">Ano ou data</label>
-          <input
-            id="data"
-            type="text"
-            placeholder="Ex.: 2026"
-          >
+      <h3 style="margin-top:20px">Personalizar cores</h3>
+      <label for="cor-principal">Cor principal</label>
+      <input id="cor-principal" type="color" value="#315C45">
+      <label for="cor-botoes">Cor dos botões</label>
+      <input id="cor-botoes" type="color" value="#315C45">
+      <label for="cor-menu">Cor do menu</label>
+      <input id="cor-menu" type="color" value="#DCE7D9">
+      <label for="cor-fundo">Cor do fundo</label>
+      <input id="cor-fundo" type="color" value="#EAF0E6">
+      <label for="cor-texto">Cor dos textos</label>
+      <input id="cor-texto" type="color" value="#294536">
+      <label for="cor-secoes">Cor das seções</label>
+      <input id="cor-secoes" type="color" value="#FFFFFF">
+      <label for="cor-destaque">Cor de destaque</label>
+      <input id="cor-destaque" type="color" value="#66866A">
 
-          <label for="imagemUrl">Link da fotografia (opcional)</label>
-          <input
-            id="imagemUrl"
-            type="url"
-            placeholder="Cole o link da fotografia"
-          >
+      <button type="button" id="salvar-personalizacao">Salvar e publicar personalização</button>
+      <button type="button" onclick="sairAdmin()" style="margin-top:15px">Sair do painel</button>
+    </div>
+  </section>
+</main>
 
-          <button type="submit">Publicar conteúdo</button>
-        </form>
+<footer>
+  <p data-edit-key="textoRodape">Portitech Sapiens — Educação STEAM</p>
+  <p data-edit-key="fraseRodape">Conhecimento, criatividade e inovação.</p>
+  <a id="instagram-rodape" class="botao-instagram" href="https://www.instagram.com/osapiensedu.stem/" target="_blank" rel="noopener noreferrer" data-edit-key="botaoInstagramRodape">Acesse nosso Instagram</a>
+</footer>
 
-        <hr style="margin:25px 0;">
-
-        <h3>Conteúdos cadastrados</h3>
-        <div id="lista-conteudos"></div>
-
-        <hr style="margin:25px 0;">
-
-        <h3>Logomarca do site</h3>
-        <p>
-          Para substituir a logomarca, atualize o arquivo
-          da imagem no repositório do GitHub, mantendo
-          o mesmo nome.
-        </p>
-
-        <button type="button" onclick="sairAdmin()">
-          Sair do painel
-        </button>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <p>Portitech Sapiens — Educação STEAM</p>
-    <p>Conhecimento, criatividade e inovação.</p>
-    <a
-      class="botao-instagram"
-      href="https://www.instagram.com/osapiensedu.stem?dmpr=b245emI0eGJldjQw"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Instagram do Projeto
-    </a>
-  </footer>
-
-  <script type="module" src="./app.js"></script>
-
+<script type="module" src="./app.js"></script>
 </body>
-  </html>
-      
+          </html>
+        
