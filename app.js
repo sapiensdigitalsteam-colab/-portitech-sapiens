@@ -2,433 +2,450 @@
 import { auth, db } from "./firebase-config.js";
 
 import {
-  collection, addDoc, getDocs, doc, deleteDoc,
-  getDoc, setDoc
+  collection,
+  addDoc,
+  getDocs,
+  doc,
+  deleteDoc
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 import {
-  onAuthStateChanged, signInWithEmailAndPassword,
-  signOut, reload
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+  reload
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 const ADMIN_EMAIL = "sapiens.digital.steam@gmail.com";
-const ADMIN_MODE = new URLSearchParams(location.search).get("admin") === "1";
-
 const conteudosRef = collection(db, "conteudos");
-const configuracaoRef = doc(db, "configuracoes", "site");
 
-const $ = id => document.getElementById(id);
-const secaoAdmin = $("administracao");
-const areaLogin = $("area-login");
-const painel = $("painel-admin");
-const loginForm = $("login-form");
-const formulario = $("form-conteudo");
-const lista = $("lista-conteudos");
-const publico = $("conteudos-publicos");
+const formulario = document.getElementById("form-conteudo");
+const lista = document.getElementById("lista-conteudos");
+const loginForm = document.getElementById("login-form");
+const painel = document.getElementById("painel-admin");
+const areaLogin = document.getElementById("area-login");
+const secaoGaleria = document.getElementById("galeria");
 
-const coresPadrao = {
-  principal:"#315C45",
-  botoes:"#315C45",
-  menu:"#DCE7D9",
-  fundo:"#EAF0E6",
-  texto:"#294536",
-  secoes:"#FFFFFF",
-  destaque:"#66866A"
-};
+let galeria = document.getElementById("galeria-conteudos");
 
-const textosPadrao = {
-  nomeSite:"Portitech Sapiens",
-  subtituloSite:"Educação STEAM",
-  menuInicio:"Início",
-  menuSobre:"Sobre",
-  menuProjetos:"Projetos",
-  menuTrajetoria:"Trajetória",
-  menuGaleria:"Galeria",
-  menuContato:"Contato",
-  tituloInicio:"Conhecimento, tecnologia e inovação",
-  textoInicio:"Uma trajetória construída por meio da educação, pesquisa e criatividade.",
-  tituloSobre:"Sobre o Portitech Sapiens",
-  textoSobre:"O Portitech Sapiens é um espaço digital dedicado a apresentar a história, as experiências e as conquistas do grupo. Um ambiente de valorização da educação STEAM, da ciência, da tecnologia e da inovação.",
-  tituloProjetos:"Projetos",
-  textoProjetos:"Conheça os projetos desenvolvidos pelo grupo.",
-  tituloTrajetoria:"Nossa trajetória",
-  textoTrajetoria:"Registros das etapas, experiências, participações, eventos e conquistas ao longo da caminhada.",
-  tituloGaleria:"Galeria",
-  textoGaleria:"Fotografias e registros das atividades do grupo.",
-  tituloContato:"Contato",
-  textoContato:"Entre em contato com o projeto pelo e-mail:",
-  emailContato:"sapiens.digital.steam@gmail.com",
-  textoInstagram:"Acompanhe também nossas atividades no Instagram:",
-  botaoInstagram:"Instagram do Projeto",
-  textoRodape:"Portitech Sapiens — Educação STEAM",
-  fraseRodape:"Conhecimento, criatividade e inovação.",
-  botaoInstagramRodape:"Acesse nosso Instagram"
-};
-
-const nomesCores = {
-  principal:"cor-principal",
-  botoes:"cor-botoes",
-  menu:"cor-menu",
-  fundo:"cor-fundo",
-  texto:"cor-texto",
-  secoes:"cor-secoes",
-  destaque:"cor-destaque"
+const categorias = {
+  projetos: "Projetos",
+  eventos: "Eventos",
+  premiacoes: "Premiações",
+  "premiações": "Premiações",
+  participacoes: "Participações",
+  "participações": "Participações",
+  viagens: "Viagens"
 };
 
 function ehAdministrador(user) {
   return Boolean(
     user &&
-    user.email?.toLowerCase() === ADMIN_EMAIL &&
-    user.emailVerified
+    user.email?.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
+    user.emailVerified === true
   );
 }
 
-function aplicarCores(cores = {}) {
-  const mapa = {
-    principal:"--verde-principal",
-    botoes:"--verde-botoes",
-    menu:"--verde-menu",
-    fundo:"--fundo-pagina",
-    texto:"--cor-texto",
-    secoes:"--cor-secoes",
-    destaque:"--cor-destaque"
-  };
+// Cria o campo para selecionar fotografias do celular
+let campoFoto = document.getElementById("imagemArquivo");
 
-  Object.entries(mapa).forEach(([chave, variavel]) => {
-    document.documentElement.style.setProperty(
-      variavel,
-      cores[chave] || coresPadrao[chave]
-    );
-  });
+if (formulario && !campoFoto) {
+  const rotulo = document.createElement("label");
+  rotulo.textContent = "Adicionar fotografia do celular";
+
+  campoFoto = document.createElement("input");
+  campoFoto.id = "imagemArquivo";
+  campoFoto.type = "file";
+  campoFoto.accept = "image/*";
+  campoFoto.setAttribute("aria-label", "Selecionar fotografia");
+
+  const botao = formulario.querySelector('button[type="submit"]');
+
+  formulario.insertBefore(rotulo, botao);
+  formulario.insertBefore(campoFoto, botao);
 }
 
-function aplicarTextos(textos = {}) {
-  document.querySelectorAll("[data-edit-key]").forEach(elemento => {
-    const chave = elemento.dataset.editKey;
-    if (Object.prototype.hasOwnProperty.call(textos, chave)) {
-      elemento.textContent = textos[chave];
-    }
-  });
+// Campo de link continua disponível para conteúdos antigos
+if (formulario && !document.getElementById("imagemUrl")) {
+  const campoImagem = document.createElement("input");
+  campoImagem.id = "imagemUrl";
+  campoImagem.type = "url";
+  campoImagem.placeholder = "Ou cole um link de imagem (opcional)";
+  campoImagem.setAttribute("aria-label", "Link da fotografia");
+
+  formulario.insertBefore(
+    campoImagem,
+    formulario.querySelector('button[type="submit"]')
+  );
 }
 
-async function carregarPersonalizacao() {
-  try {
-    const resultado = await getDoc(configuracaoRef);
-    const dados = resultado.exists() ? resultado.data() : {};
-
-    aplicarTextos(dados.textos || {});
-    aplicarCores(dados.cores || {});
-
-    if (dados.logo) $("logo-site").src = dados.logo;
-
-    if (dados.instagram) {
-      $("link-instagram").href = dados.instagram;
-      $("instagram-rodape").href = dados.instagram;
-    }
-
-    return dados;
-  } catch (erro) {
-    console.error("Erro ao carregar personalização:", erro);
-    return {};
-  }
+// Cria a área da galeria
+if (secaoGaleria && !galeria) {
+  galeria = document.createElement("div");
+  galeria.id = "galeria-conteudos";
+  galeria.className = "conteudos";
+  secaoGaleria.appendChild(galeria);
 }
 
-function montarEditorTextos(textos = {}) {
-  const editor = $("editor-textos");
-  if (!editor) return;
-
-  editor.replaceChildren();
-
-  Object.entries(textosPadrao).forEach(([chave, padrao]) => {
-    const bloco = document.createElement("div");
-    bloco.className = "editor-campo";
-
-    const label = document.createElement("label");
-    label.textContent = chave;
-
-    const campo = document.createElement(
-      padrao.length > 100 ? "textarea" : "input"
-    );
-
-    campo.dataset.textoKey = chave;
-    campo.value = textos[chave] ?? padrao;
-
-    if (campo.tagName === "TEXTAREA") campo.rows = 4;
-
-    const ajuda = document.createElement("small");
-    ajuda.textContent = "Texto que aparece no site público.";
-
-    bloco.append(label, campo, ajuda);
-    editor.appendChild(bloco);
-  });
-}
-
-function carregarCamposConfiguracao(dados = {}) {
-  $("editor-logo").value = dados.logo || $("logo-site").src;
-  $("editor-instagram").value =
-    dados.instagram || $("link-instagram").href;
-
-  Object.entries(nomesCores).forEach(([chave, id]) => {
-    $(id).value = dados.cores?.[chave] || coresPadrao[chave];
-  });
-
-  montarEditorTextos(dados.textos || {});
-}
-
-async function salvarPersonalizacao() {
-  if (!ehAdministrador(auth.currentUser)) {
-    alert("Somente o administrador pode salvar alterações.");
-    return;
+// Reduz a fotografia para economizar espaço no Firestore
+async function comprimirImagem(arquivo) {
+  if (!arquivo || !arquivo.type.startsWith("image/")) {
+    throw new Error("Selecione um arquivo de imagem válido.");
   }
 
-  const textos = {};
-
-  document.querySelectorAll("[data-texto-key]").forEach(campo => {
-    textos[campo.dataset.textoKey] = campo.value;
-  });
-
-  const cores = {};
-
-  Object.entries(nomesCores).forEach(([chave, id]) => {
-    cores[chave] = $(id).value;
-  });
-
-  const logo = $("editor-logo").value.trim();
-  const instagram = $("editor-instagram").value.trim();
-
-  if (logo && !/^https?:\/\//i.test(logo)) {
-    alert("Informe um endereço válido para a logomarca.");
-    return;
+  if (arquivo.size > 12 * 1024 * 1024) {
+    throw new Error("A imagem original deve ter no máximo 12 MB.");
   }
 
-  if (!/^https:\/\/(www\.)?instagram\.com\//i.test(instagram)) {
-    alert("Informe um endereço válido do Instagram.");
-    return;
-  }
+  const imagem = new Image();
+  const urlTemporaria = URL.createObjectURL(arquivo);
 
   try {
-    await setDoc(configuracaoRef, {
-      textos,
-      cores,
-      logo,
-      instagram,
-      atualizadoEm: new Date().toISOString()
-    }, { merge:true });
-
-    aplicarTextos(textos);
-    aplicarCores(cores);
-    $("logo-site").src = logo;
-    $("link-instagram").href = instagram;
-    $("instagram-rodape").href = instagram;
-
-    alert("Personalização salva e publicada com sucesso!");
-  } catch (erro) {
-    console.error(erro);
-    alert("Não foi possível salvar: " + erro.message);
-  }
-}
-
-function criarCartao(item) {
-  const card = document.createElement("article");
-  card.className = "conteudo-card";
-
-  if (item.imagemUrl) {
-    const imagem = document.createElement("img");
-    imagem.src = item.imagemUrl;
-    imagem.alt = item.titulo || "Imagem do projeto";
-    imagem.loading = "lazy";
-    card.appendChild(imagem);
-  }
-
-  const titulo = document.createElement("h3");
-  titulo.textContent = item.titulo || "Sem título";
-
-  const descricao = document.createElement("p");
-  descricao.textContent = item.descricao || "";
-
-  const data = document.createElement("small");
-  data.textContent = item.data || "";
-
-  card.append(titulo, descricao, data);
-  return card;
-}
-
-async function carregarConteudos() {
-  try {
-    const resultado = await getDocs(conteudosRef);
-    const itens = resultado.docs.map(item => ({
-      id:item.id,
-      ...item.data()
-    }));
-
-    itens.sort((a,b) =>
-      String(b.criadoEm || "").localeCompare(String(a.criadoEm || ""))
-    );
-
-    publico.replaceChildren();
-
-    if (!itens.length) {
-      publico.textContent = "Ainda não há conteúdos publicados.";
-    }
-
-    const categorias = [...new Set(itens.map(i => i.categoria || "outros"))];
-
-    categorias.forEach(categoria => {
-      const grupo = document.createElement("div");
-      const tituloGrupo = document.createElement("h3");
-      tituloGrupo.textContent = ({
-        projetos:"Projetos",
-        eventos:"Eventos",
-        premiacoes:"Premiações",
-        participacoes:"Participações",
-        viagens:"Viagens"
-      })[categoria] || categoria;
-
-      const grade = document.createElement("div");
-      grade.className = "conteudos";
-
-      itens.filter(i => i.categoria === categoria)
-        .forEach(i => grade.appendChild(criarCartao(i)));
-
-      grupo.append(tituloGrupo, grade);
-      publico.appendChild(grupo);
+    await new Promise((resolve, reject) => {
+      imagem.onload = resolve;
+      imagem.onerror = () => reject(
+        new Error("Não foi possível abrir essa imagem.")
+      );
+      imagem.src = urlTemporaria;
     });
 
-    const galeria = $("galeria-conteudos");
-    galeria.replaceChildren();
+    const limite = 1200;
+    const proporcao = Math.min(
+      1,
+      limite / Math.max(imagem.width, imagem.height)
+    );
 
-    const fotografias = itens.filter(i => i.imagemUrl);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(imagem.width * proporcao);
+    canvas.height = Math.round(imagem.height * proporcao);
 
-    if (!fotografias.length) {
-      galeria.textContent = "As fotografias publicadas aparecerão aqui.";
+    const contexto = canvas.getContext("2d");
+    contexto.drawImage(imagem, 0, 0, canvas.width, canvas.height);
+
+    let qualidade = 0.78;
+    let blob = await new Promise(resolve =>
+      canvas.toBlob(resolve, "image/jpeg", qualidade)
+    );
+
+    while (blob && blob.size > 430 * 1024 && qualidade > 0.35) {
+      qualidade -= 0.08;
+      blob = await new Promise(resolve =>
+        canvas.toBlob(resolve, "image/jpeg", qualidade)
+      );
     }
 
-    fotografias.forEach(i => {
-      const card = document.createElement("article");
-      card.className = "conteudo-card";
-      const img = document.createElement("img");
-      img.src = i.imagemUrl;
-      img.alt = i.titulo || "Fotografia do projeto";
-      const titulo = document.createElement("h3");
-      titulo.textContent = i.titulo || "Registro";
-      card.append(img, titulo);
-      galeria.appendChild(card);
+    if (!blob || blob.size > 430 * 1024) {
+      throw new Error(
+        "Não foi possível reduzir a imagem o suficiente. Escolha outra fotografia."
+      );
+    }
+
+    return await new Promise((resolve, reject) => {
+      const leitor = new FileReader();
+      leitor.onload = () => resolve(leitor.result);
+      leitor.onerror = () => reject(
+        new Error("Não foi possível processar a fotografia.")
+      );
+      leitor.readAsDataURL(blob);
     });
 
-    lista.replaceChildren();
-
-    if (ehAdministrador(auth.currentUser)) {
-      itens.forEach(i => {
-        const card = criarCartao(i);
-        const excluir = document.createElement("button");
-        excluir.textContent = "Excluir";
-        excluir.className = "botao-excluir";
-
-        excluir.addEventListener("click", async () => {
-          if (!ehAdministrador(auth.currentUser)) return;
-          if (!confirm("Deseja excluir este conteúdo?")) return;
-
-          try {
-            await deleteDoc(doc(db, "conteudos", i.id));
-            await carregarConteudos();
-          } catch (erro) {
-            alert("Erro ao excluir: " + erro.message);
-          }
-        });
-
-        card.appendChild(excluir);
-        lista.appendChild(card);
-      });
-    }
-  } catch (erro) {
-    console.error(erro);
-    publico.textContent = "Não foi possível carregar os conteúdos.";
+  } finally {
+    URL.revokeObjectURL(urlTemporaria);
   }
 }
 
-// O painel só aparece no endereço administrativo.
-secaoAdmin.hidden = !ADMIN_MODE;
-$("link-admin").hidden = !ADMIN_MODE;
-
+// Acesso e carregamento
 onAuthStateChanged(auth, async user => {
   if (user) {
-    try { await reload(user); } catch (e) { console.error(e); }
+    try {
+      await reload(user);
+    } catch (erro) {
+      console.error("Erro ao atualizar usuário:", erro);
+    }
   }
 
-  const autorizado = ADMIN_MODE && ehAdministrador(user);
+  const autorizado = ehAdministrador(user);
 
-  secaoAdmin.hidden = !ADMIN_MODE;
-  areaLogin.hidden = !ADMIN_MODE || autorizado;
-  painel.hidden = !autorizado;
-
-  const dados = await carregarPersonalizacao();
-
-  if (autorizado) carregarCamposConfiguracao(dados);
+  if (painel) painel.hidden = !autorizado;
+  if (areaLogin) areaLogin.hidden = autorizado;
 
   await carregarConteudos();
 });
 
-loginForm.addEventListener("submit", async event => {
-  event.preventDefault();
+// Login administrativo
+if (loginForm) {
+  loginForm.addEventListener("submit", async event => {
+    event.preventDefault();
 
-  if (!ADMIN_MODE) return;
+    const email = document.getElementById("email").value.trim();
+    const senha = document.getElementById("senha").value;
 
-  try {
-    const resultado = await signInWithEmailAndPassword(
-      auth,
-      $("email").value.trim(),
-      $("senha").value
-    );
+    try {
+      const resultado = await signInWithEmailAndPassword(
+        auth,
+        email,
+        senha
+      );
 
-    await reload(resultado.user);
+      await reload(resultado.user);
 
-    if (!ehAdministrador(resultado.user)) {
-      await signOut(auth);
-      alert("Conta não autorizada ou e-mail não verificado.");
+      if (!ehAdministrador(resultado.user)) {
+        await signOut(auth);
+        alert("Acesso não autorizado. Confira o e-mail e a confirmação da conta.");
+        return;
+      }
+
+      alert("Acesso administrativo autorizado!");
+      await carregarConteudos();
+
+    } catch (erro) {
+      console.error(erro);
+      alert("Erro ao entrar: " + erro.message);
+    }
+  });
+}
+
+// Publicação de conteúdo com fotografia
+if (formulario) {
+  formulario.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!ehAdministrador(auth.currentUser)) {
+      alert("Acesso não autorizado.");
       return;
     }
 
-    alert("Login administrativo realizado!");
-  } catch (erro) {
-    alert("Erro ao entrar: " + erro.message);
+    const botao = formulario.querySelector('button[type="submit"]');
+
+    const categoria = document.getElementById("categoria").value;
+    const titulo = document.getElementById("titulo").value.trim();
+    const descricao = document.getElementById("descricao").value.trim();
+    const data = document.getElementById("data").value.trim();
+
+    const arquivo = campoFoto?.files?.[0] || null;
+    const imagemUrl =
+      document.getElementById("imagemUrl")?.value.trim() || "";
+
+    if (!titulo || !descricao) {
+      alert("Preencha o título e a descrição.");
+      return;
+    }
+
+    try {
+      if (botao) {
+        botao.disabled = true;
+        botao.textContent = "Preparando publicação...";
+      }
+
+      let imagemBase64 = "";
+
+      if (arquivo) {
+        imagemBase64 = await comprimirImagem(arquivo);
+      }
+
+      if (botao) botao.textContent = "Salvando conteúdo...";
+
+      await addDoc(conteudosRef, {
+        categoria,
+        titulo,
+        descricao,
+        data,
+        imagemUrl,
+        imagemBase64,
+        criadoEm: new Date().toISOString()
+      });
+
+      formulario.reset();
+      await carregarConteudos();
+
+      alert("Conteúdo e fotografia publicados com sucesso!");
+
+    } catch (erro) {
+      console.error(erro);
+      alert("Erro ao publicar: " + erro.message);
+
+    } finally {
+      if (botao) {
+        botao.disabled = false;
+        botao.textContent = "Publicar conteúdo";
+      }
+    }
+  });
+}
+
+// Cria cartão de conteúdo
+function criarCartao(dados) {
+  const card = document.createElement("article");
+  card.className = "conteudo-card";
+
+  const imagemFonte = dados.imagemBase64 || dados.imagemUrl;
+
+  if (imagemFonte) {
+    const imagem = document.createElement("img");
+    imagem.src = imagemFonte;
+    imagem.alt = dados.titulo || "Fotografia do Portitech Sapiens";
+    imagem.loading = "lazy";
+    imagem.style.width = "100%";
+    imagem.style.maxHeight = "260px";
+    imagem.style.objectFit = "cover";
+    imagem.style.borderRadius = "8px";
+    imagem.style.marginBottom = "12px";
+
+    card.appendChild(imagem);
   }
-});
 
-formulario.addEventListener("submit", async event => {
-  event.preventDefault();
+  const titulo = document.createElement("h3");
+  titulo.textContent = dados.titulo || "Sem título";
 
-  if (!ehAdministrador(auth.currentUser)) {
-    alert("Acesso não autorizado.");
-    return;
-  }
+  const descricao = document.createElement("p");
+  descricao.textContent = dados.descricao || "";
 
+  const data = document.createElement("small");
+  data.textContent = dados.data || "";
+
+  card.append(titulo, descricao, data);
+
+  return card;
+}
+
+// Carrega conteúdos públicos e administrativos
+async function carregarConteudos() {
   try {
-    await addDoc(conteudosRef, {
-      categoria:$("categoria").value,
-      titulo:$("titulo").value.trim(),
-      descricao:$("descricao").value.trim(),
-      data:$("data").value.trim(),
-      imagemUrl:$("imagemUrl").value.trim(),
-      criadoEm:new Date().toISOString()
+    const resultado = await getDocs(conteudosRef);
+    const itens = [];
+
+    resultado.forEach(item => {
+      itens.push({
+        id: item.id,
+        ...item.data()
+      });
     });
 
-    formulario.reset();
-    await carregarConteudos();
-    alert("Conteúdo publicado!");
+    itens.sort((a, b) =>
+      String(b.criadoEm || "").localeCompare(
+        String(a.criadoEm || "")
+      )
+    );
+
+    const publico = document.getElementById("conteudos-publicos");
+
+    if (publico) {
+      publico.replaceChildren();
+
+      if (itens.length === 0) {
+        publico.textContent = "Ainda não há conteúdos publicados.";
+      }
+
+      const categoriasPresentes = [
+        ...new Set(itens.map(item => item.categoria || "outros"))
+      ];
+
+      categoriasPresentes.forEach(categoria => {
+        const grupo = document.createElement("div");
+        grupo.className = "grupo-categoria";
+
+        const tituloGrupo = document.createElement("h3");
+        tituloGrupo.textContent = categorias[categoria] || categoria;
+
+        const grade = document.createElement("div");
+        grade.className = "conteudos";
+
+        itens
+          .filter(item => item.categoria === categoria)
+          .forEach(item => {
+            grade.appendChild(criarCartao(item));
+          });
+
+        grupo.append(tituloGrupo, grade);
+        publico.appendChild(grupo);
+      });
+    }
+
+    // Galeria pública
+    if (galeria) {
+      galeria.replaceChildren();
+
+      const fotografias = itens.filter(
+        item => item.imagemBase64 || item.imagemUrl
+      );
+
+      if (fotografias.length === 0) {
+        galeria.textContent =
+          "As fotografias adicionadas aos conteúdos aparecerão aqui.";
+      }
+
+      fotografias.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "conteudo-card";
+
+        const imagem = document.createElement("img");
+        imagem.src = item.imagemBase64 || item.imagemUrl;
+        imagem.alt = item.titulo || "Fotografia do Portitech Sapiens";
+        imagem.loading = "lazy";
+        imagem.style.width = "100%";
+        imagem.style.borderRadius = "8px";
+
+        const titulo = document.createElement("h3");
+        titulo.textContent = item.titulo || "Registro";
+
+        card.append(imagem, titulo);
+        galeria.appendChild(card);
+      });
+    }
+
+    // Lista administrativa
+    if (lista && ehAdministrador(auth.currentUser)) {
+      lista.replaceChildren();
+
+      itens.forEach(item => {
+        const card = criarCartao(item);
+
+        const botaoExcluir = document.createElement("button");
+        botaoExcluir.type = "button";
+        botaoExcluir.textContent = "Excluir";
+        botaoExcluir.className = "botao-excluir";
+
+        botaoExcluir.addEventListener("click", async () => {
+          if (!ehAdministrador(auth.currentUser)) {
+            alert("Acesso não autorizado.");
+            return;
+          }
+
+          if (!confirm("Deseja realmente excluir este conteúdo?")) {
+            return;
+          }
+
+          try {
+            await deleteDoc(doc(db, "conteudos", item.id));
+            await carregarConteudos();
+            alert("Conteúdo excluído.");
+
+          } catch (erro) {
+            console.error(erro);
+            alert("Erro ao excluir: " + erro.message);
+          }
+        });
+
+        card.appendChild(botaoExcluir);
+        lista.appendChild(card);
+      });
+    }
+
   } catch (erro) {
-    alert("Erro ao publicar: " + erro.message);
+    console.error("Erro ao carregar conteúdos:", erro);
+
+    const publico = document.getElementById("conteudos-publicos");
+
+    if (publico) {
+      publico.textContent =
+        "Não foi possível carregar os conteúdos. Verifique a conexão.";
+    }
   }
-});
+}
 
-$("salvar-personalizacao").addEventListener(
-  "click",
-  salvarPersonalizacao
-);
-
+// Sair do painel administrativo
 window.sairAdmin = async () => {
   await signOut(auth);
-  location.href = location.pathname;
+  window.location.href = window.location.pathname;
 };
-
-carregarPersonalizacao();
-    
+  
