@@ -43,17 +43,22 @@ function ehAdministrador(user) {
   );
 }
 
-// Cria o campo opcional de endereço da fotografia
+// Campo opcional para fotografia
 if (formulario && !document.getElementById("imagemUrl")) {
   const campoImagem = document.createElement("input");
+
   campoImagem.id = "imagemUrl";
   campoImagem.type = "url";
   campoImagem.placeholder = "Link da fotografia (opcional)";
   campoImagem.setAttribute("aria-label", "Link da fotografia");
-  formulario.insertBefore(campoImagem, formulario.querySelector('button[type="submit"]'));
+
+  formulario.insertBefore(
+    campoImagem,
+    formulario.querySelector('button[type="submit"]')
+  );
 }
 
-// Cria espaço para a galeria
+// Área da galeria
 const secaoGaleria = document.getElementById("galeria");
 
 let galeria = document.getElementById("galeria-conteudos");
@@ -65,7 +70,7 @@ if (secaoGaleria && !galeria) {
   secaoGaleria.appendChild(galeria);
 }
 
-// Controle de acesso
+// Controle de acesso e carregamento público
 onAuthStateChanged(auth, async user => {
   if (user) {
     try {
@@ -80,12 +85,12 @@ onAuthStateChanged(auth, async user => {
   if (painel) painel.hidden = !autorizado;
   if (areaLogin) areaLogin.hidden = autorizado;
 
-  if (autorizado) {
-    carregarConteudos();
-  }
+  // IMPORTANTE: todos podem visualizar os conteúdos.
+  // A permissão de editar continua exclusiva do administrador.
+  await carregarConteudos();
 });
 
-// Login
+// Login administrativo
 if (loginForm) {
   loginForm.addEventListener("submit", async event => {
     event.preventDefault();
@@ -104,11 +109,18 @@ if (loginForm) {
 
       if (!ehAdministrador(resultado.user)) {
         await signOut(auth);
-        alert("Acesso não autorizado. Confira o e-mail e a confirmação da conta.");
+
+        alert(
+          "Acesso não autorizado. Confira o e-mail e a confirmação da conta."
+        );
+
         return;
       }
 
       alert("Acesso administrativo autorizado!");
+
+      await carregarConteudos();
+
     } catch (erro) {
       console.error(erro);
       alert("Erro ao entrar: " + erro.message);
@@ -130,7 +142,9 @@ if (formulario) {
     const titulo = document.getElementById("titulo").value.trim();
     const descricao = document.getElementById("descricao").value.trim();
     const data = document.getElementById("data").value.trim();
-    const imagemUrl = document.getElementById("imagemUrl")?.value.trim() || "";
+
+    const imagemUrl =
+      document.getElementById("imagemUrl")?.value.trim() || "";
 
     if (!titulo || !descricao) {
       alert("Preencha o título e a descrição.");
@@ -148,9 +162,11 @@ if (formulario) {
       });
 
       formulario.reset();
+
       await carregarConteudos();
 
       alert("Conteúdo publicado com sucesso!");
+
     } catch (erro) {
       console.error(erro);
       alert("Erro ao publicar: " + erro.message);
@@ -158,7 +174,7 @@ if (formulario) {
   });
 }
 
-// Cria cartões de conteúdo com segurança
+// Cartão de conteúdo
 function criarCartao(dados) {
   const card = document.createElement("article");
   card.className = "conteudo-card";
@@ -177,7 +193,7 @@ function criarCartao(dados) {
   return card;
 }
 
-// Exibição pública e administrativa
+// Carregamento de conteúdos públicos e administrativos
 async function carregarConteudos() {
   try {
     const resultado = await getDocs(conteudosRef);
@@ -191,29 +207,33 @@ async function carregarConteudos() {
     });
 
     itens.sort((a, b) =>
-      String(b.criadoEm || "").localeCompare(String(a.criadoEm || ""))
+      String(b.criadoEm || "").localeCompare(
+        String(a.criadoEm || "")
+      )
     );
 
-    // Exibição pública organizada por categoria
+    // Conteúdos visíveis para todos os visitantes
     const publico = document.getElementById("conteudos-publicos");
 
     if (publico) {
       publico.replaceChildren();
 
-      const categoriasPresentes = [...new Set(
-        itens.map(item => item.categoria || "outros")
-      )];
-
       if (itens.length === 0) {
-        publico.textContent = "Ainda não há conteúdos publicados.";
+        publico.textContent =
+          "Ainda não há conteúdos publicados.";
       }
+
+      const categoriasPresentes = [
+        ...new Set(itens.map(item => item.categoria || "outros"))
+      ];
 
       categoriasPresentes.forEach(categoria => {
         const grupo = document.createElement("div");
         grupo.className = "grupo-categoria";
 
         const tituloGrupo = document.createElement("h3");
-        tituloGrupo.textContent = categorias[categoria] || categoria;
+        tituloGrupo.textContent =
+          categorias[categoria] || categoria;
 
         const grade = document.createElement("div");
         grade.className = "conteudos";
@@ -229,7 +249,7 @@ async function carregarConteudos() {
       });
     }
 
-    // Galeria de fotografias
+    // Galeria pública de fotografias
     if (galeria) {
       galeria.replaceChildren();
 
@@ -245,6 +265,7 @@ async function carregarConteudos() {
         card.className = "conteudo-card";
 
         const imagem = document.createElement("img");
+
         imagem.src = item.imagemUrl;
         imagem.alt = item.titulo || "Fotografia do Portitech Sapiens";
         imagem.loading = "lazy";
@@ -264,7 +285,7 @@ async function carregarConteudos() {
       });
     }
 
-    // Lista administrativa
+    // Lista administrativa: somente administrador
     if (lista && ehAdministrador(auth.currentUser)) {
       lista.replaceChildren();
 
@@ -272,6 +293,7 @@ async function carregarConteudos() {
         const card = criarCartao(item);
 
         const botaoExcluir = document.createElement("button");
+
         botaoExcluir.type = "button";
         botaoExcluir.textContent = "Excluir";
         botaoExcluir.className = "botao-excluir";
@@ -288,8 +310,11 @@ async function carregarConteudos() {
 
           try {
             await deleteDoc(doc(db, "conteudos", item.id));
+
             await carregarConteudos();
+
             alert("Conteúdo excluído.");
+
           } catch (erro) {
             console.error(erro);
             alert("Erro ao excluir: " + erro.message);
@@ -305,14 +330,15 @@ async function carregarConteudos() {
     console.error("Erro ao carregar conteúdos:", erro);
 
     const publico = document.getElementById("conteudos-publicos");
+
     if (publico) {
-      publico.textContent = "Não foi possível carregar os conteúdos.";
+      publico.textContent =
+        "Não foi possível carregar os conteúdos. Verifique a conexão.";
     }
   }
 }
 
-// Sair do painel
+// Sair do painel administrativo
 window.sairAdmin = async () => {
   await signOut(auth);
 };
-    
