@@ -741,9 +741,19 @@ async function carregarConteudos() {
           grade.appendChild(criarCartao(item));
         });
 
-        grupo.append(tituloGrupo, grade);
-        publico.appendChild(grupo);
-      });
+          } catch (erro) {
+    console.error("Erro ao carregar conteúdos:", erro);
+
+    if (publico) {
+      publico.textContent =
+        "Não foi possível carregar os conteúdos. Tente novamente mais tarde.";
+    }
+
+    if (galeria) {
+      galeria.textContent =
+        "Não foi possível carregar a galeria.";
+    }
+  }
 
       const antigas = itens.filter(
         item => !categorias.some(c => c.valor === item.categoria)
