@@ -1,3 +1,4 @@
+
 import { auth, db } from "./firebase-config.js";
 
 import {
@@ -18,9 +19,9 @@ import {
   reload
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-// =====================================
-// CONFIGURAÇÕES GERAIS
-// =====================================
+// ==========================================
+// CONFIGURAÇÕES
+// ==========================================
 
 const ADMIN_EMAIL = "sapiens.digital.steam@gmail.com";
 
@@ -30,20 +31,16 @@ const configRef = doc(db, "configuracoes", "site");
 const $ = id => document.getElementById(id);
 
 const formulario = $("form-conteudo");
-const lista = $("lista-conteudos");
 const loginForm = $("login-form");
+const lista = $("lista-conteudos");
 const painel = $("painel-admin");
 const areaLogin = $("area-login");
 const secaoAdmin = $("administracao");
-const secaoGaleria = $("galeria");
 const publico = $("conteudos-publicos");
+const galeria = $("galeria-conteudos");
 
 const ADMIN_MODE =
   new URLSearchParams(window.location.search).get("admin") === "1";
-
-let campoFoto = $("imagemArquivo");
-let editandoId = null;
-let itensAtuais = [];
 
 const categorias = [
   { valor: "apresentacoes", nome: "Apresentações" },
@@ -59,40 +56,52 @@ const categoriasAntigas = {
   viagens: "Viagens"
 };
 
-const coresPadrao = {
-  principal: "#315C45",
-  botoes: "#315C45",
-  menu: "#DCE7D9",
-  fundo: "#EAF0E6",
-  texto: "#294536",
-  secoes: "#FFFFFF",
-  destaque: "#66866A"
+const mapaCores = {
+  principal: "--verde-principal",
+  botoes: "--verde-botoes",
+  menu: "--verde-menu",
+  fundo: "--fundo-pagina",
+  texto: "--cor-texto",
+  secoes: "--cor-secoes",
+  destaque: "--cor-destaque"
 };
 
-// =====================================
-// AUTORIZAÇÃO
-// =====================================
+const idsCores = {
+  principal: "cor-principal",
+  botoes: "cor-botoes",
+  menu: "cor-menu",
+  fundo: "cor-fundo",
+  texto: "cor-texto",
+  secoes: "cor-secoes",
+  destaque: "cor-destaque"
+};
 
-function ehAdministrador(user) {
+let itensAtuais = [];
+
+// ==========================================
+// AUTORIZAÇÃO
+// ==========================================
+
+function ehAdministrador(user = auth.currentUser) {
   return Boolean(
     user &&
-    user.email?.trim().toLowerCase() === ADMIN_EMAIL &&
+    user.email?.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
     user.emailVerified === true
   );
 }
 
-function verificarAdministrador() {
-  if (!ehAdministrador(auth.currentUser)) {
-    alert("Você não tem autorização para realizar esta ação.");
+function exigirAdmin() {
+  if (!ADMIN_MODE || !ehAdministrador()) {
+    alert("Acesso administrativo não autorizado.");
     return false;
   }
 
   return true;
 }
 
-// =====================================
+// ==========================================
 // CATEGORIAS
-// =====================================
+// ==========================================
 
 function nomeCategoria(valor) {
   const nova = categorias.find(c => c.valor === valor);
@@ -102,7 +111,7 @@ function nomeCategoria(valor) {
   return categoriasAntigas[valor] || valor || "Outros";
 }
 
-function preencherCategorias(select, valorAtual = "") {
+function preencherCategorias(select, atual = "") {
   if (!select) return;
 
   select.replaceChildren();
@@ -114,89 +123,58 @@ function preencherCategorias(select, valorAtual = "") {
     select.appendChild(opcao);
   });
 
-  // Mantém compatibilidade com publicações antigas.
+  // Mantém a categoria de publicações antigas ao editá-las.
   if (
-    valorAtual &&
-    !categorias.some(c => c.valor === valorAtual)
+    atual &&
+    !categorias.some(c => c.valor === atual)
   ) {
     const opcao = document.createElement("option");
-    opcao.value = valorAtual;
-    opcao.textContent = nomeCategoria(valorAtual);
+    opcao.value = atual;
+    opcao.textContent = nomeCategoria(atual);
     select.appendChild(opcao);
   }
 
-  if (valorAtual) select.value = valorAtual;
+  if (atual) {
+    select.value = atual;
+  }
 }
 
-preencherCategorias($("categoria"));
-
-// =====================================
+// ==========================================
 // FOTOGRAFIAS
-// =====================================
-
-if (formulario && !campoFoto) {
-  const rotulo = document.createElement("label");
-  rotulo.textContent = "Fotografia do celular";
-
-  campoFoto = document.createElement("input");
-  campoFoto.type = "file";
-  campoFoto.id = "imagemArquivo";
-  campoFoto.accept = "image/*";
-
-  formulario.insertBefore(
-    rotulo,
-    formulario.querySelector('button[type="submit"]')
-  );
-
-  formulario.insertBefore(
-    campoFoto,
-    formulario.querySelector('button[type="submit"]')
-  );
-}
-
-if (formulario && !$("imagemUrl")) {
-  const campo = document.createElement("input");
-
-  campo.id = "imagemUrl";
-  campo.type = "url";
-  campo.placeholder = "Ou cole o link da fotografia";
-
-  formulario.insertBefore(
-    campo,
-    formulario.querySelector('button[type="submit"]')
-  );
-}
+// ==========================================
 
 async function comprimirImagem(arquivo) {
   if (!arquivo || !arquivo.type.startsWith("image/")) {
-    throw new Error("Selecione uma imagem válida.");
+    throw new Error("Selecione uma fotografia válida.");
   }
 
   if (arquivo.size > 12 * 1024 * 1024) {
     throw new Error("A imagem original deve ter até 12 MB.");
   }
 
-  const imagem = new Image();
   const url = URL.createObjectURL(arquivo);
+  const imagem = new Image();
 
   try {
     await new Promise((resolve, reject) => {
       imagem.onload = resolve;
-      imagem.onerror = reject;
+      imagem.onerror = () => reject(
+        new Error("Não foi possível abrir a fotografia.")
+      );
       imagem.src = url;
     });
 
     const limite = 1200;
 
-    const proporcao = Math.min(
+    const escala = Math.min(
       1,
       limite / Math.max(imagem.width, imagem.height)
     );
 
     const canvas = document.createElement("canvas");
 
-    canvas.width = Math.round(imagem.width * proporcao);
-    canvas.height = Math.round(imagem.height * proporcao);
+    canvas.width = Math.round(imagem.width * escala);
+    canvas.height = Math.round(imagem.height * escala);
 
     const contexto = canvas.getContext("2d");
 
@@ -209,17 +187,18 @@ async function comprimirImagem(arquivo) {
     );
 
     let qualidade = 0.78;
+    let blob = null;
 
-    let blob = await new Promise(resolve =>
-      canvas.toBlob(resolve, "image/jpeg", qualidade)
-    );
+    while (qualidade >= 0.35) {
+      blob = await new Promise(resolve => {
+        canvas.toBlob(resolve, "image/jpeg", qualidade);
+      });
 
-    while (blob && blob.size > 430 * 1024 && qualidade > 0.35) {
+      if (blob && blob.size <= 430 * 1024) {
+        break;
+      }
+
       qualidade -= 0.08;
-
-      blob = await new Promise(resolve =>
-        canvas.toBlob(resolve, "image/jpeg", qualidade)
-      );
     }
 
     if (!blob || blob.size > 430 * 1024) {
@@ -232,7 +211,9 @@ async function comprimirImagem(arquivo) {
       const leitor = new FileReader();
 
       leitor.onload = () => resolve(leitor.result);
-      leitor.onerror = reject;
+      leitor.onerror = () => reject(
+        new Error("Não foi possível processar a fotografia.")
+      );
 
       leitor.readAsDataURL(blob);
     });
@@ -242,17 +223,17 @@ async function comprimirImagem(arquivo) {
   }
 }
 
-// =====================================
+// ==========================================
 // PERSONALIZAÇÃO DOS TEXTOS
-// =====================================
+// ==========================================
 
-function obterTextosAtuais() {
+function obterTextosPadrao() {
   const textos = {};
 
   document.querySelectorAll("[data-edit-key]").forEach(elemento => {
     const chave = elemento.dataset.editKey;
 
-    if (chave && textos[chave] === undefined) {
+    if (chave) {
       textos[chave] = elemento.textContent.trim();
     }
   });
@@ -264,24 +245,16 @@ function aplicarTextos(textos = {}) {
   document.querySelectorAll("[data-edit-key]").forEach(elemento => {
     const chave = elemento.dataset.editKey;
 
-    if (textos[chave] !== undefined) {
+    if (
+      Object.prototype.hasOwnProperty.call(textos, chave)
+    ) {
       elemento.textContent = textos[chave];
     }
   });
 }
 
 function aplicarCores(cores = {}) {
-  const mapa = {
-    principal: "--verde-principal",
-    botoes: "--verde-botoes",
-    menu: "--verde-menu",
-    fundo: "--fundo-pagina",
-    texto: "--cor-texto",
-    secoes: "--cor-secoes",
-    destaque: "--cor-destaque"
-  };
-
-  Object.entries(mapa).forEach(([chave, variavel]) => {
+  Object.entries(mapaCores).forEach(([chave, variavel]) => {
     if (cores[chave]) {
       document.documentElement.style.setProperty(
         variavel,
@@ -291,21 +264,17 @@ function aplicarCores(cores = {}) {
   });
 }
 
-function aplicarImagensERedes(config = {}) {
-  const logo = $("logo-site");
-
-  if (logo && config.logoUrl) {
-    logo.src = config.logoUrl;
+function aplicarLogoInstagram(config = {}) {
+  if (config.logoUrl && $("logo-site")) {
+    $("logo-site").src = config.logoUrl;
   }
 
-  const instagram = config.instagramUrl;
-
-  if (instagram) {
+  if (config.instagramUrl) {
     ["link-instagram", "instagram-rodape"].forEach(id => {
       const elemento = $(id);
 
       if (elemento) {
-        elemento.href = instagram;
+        elemento.href = config.instagramUrl;
       }
     });
   }
@@ -319,9 +288,12 @@ async function carregarPersonalizacao() {
 
     const config = resultado.data();
 
-    aplicarTextos(config.textosPadrao || config.textos || {});
+    aplicarTextos(
+      config.textosPadrao || config.textos || {}
+    );
+
     aplicarCores(config.cores || {});
-    aplicarImagensERedes(config);
+    aplicarLogoInstagram(config);
 
     if ($("editor-logo")) {
       $("editor-logo").value = config.logoUrl || "";
@@ -331,17 +303,7 @@ async function carregarPersonalizacao() {
       $("editor-instagram").value = config.instagramUrl || "";
     }
 
-    const mapa = {
-      principal: "cor-principal",
-      botoes: "cor-botoes",
-      menu: "cor-menu",
-      fundo: "cor-fundo",
-      texto: "cor-texto",
-      secoes: "cor-secoes",
-      destaque: "cor-destaque"
-    };
-
-    Object.entries(mapa).forEach(([chave, id]) => {
+    Object.entries(idsCores).forEach(([chave, id]) => {
       if ($(id) && config.cores?.[chave]) {
         $(id).value = config.cores[chave];
       }
@@ -352,9 +314,9 @@ async function carregarPersonalizacao() {
   }
 }
 
-// =====================================
+// ==========================================
 // EDITOR DE TEXTOS
-// =====================================
+// ==========================================
 
 function montarEditorTextos() {
   const editor = $("editor-textos");
@@ -363,21 +325,21 @@ function montarEditorTextos() {
 
   editor.replaceChildren();
 
-  const textos = obterTextosAtuais();
+  const textos = obterTextosPadrao();
 
   Object.entries(textos).forEach(([chave, valor]) => {
     const grupo = document.createElement("div");
     grupo.className = "editor-campo";
 
-    const rotulo = document.createElement("label");
-    rotulo.textContent = chave;
+    const label = document.createElement("label");
+    label.textContent = chave;
 
     const campo = document.createElement("textarea");
-    campo.dataset.textoEditor = chave;
-    campo.value = valor;
     campo.rows = 2;
+    campo.value = valor;
+    campo.dataset.textoEditor = chave;
 
-    grupo.append(rotulo, campo);
+    grupo.append(label, campo);
     editor.appendChild(grupo);
   });
 }
@@ -392,191 +354,194 @@ function lerEditorTextos() {
   return textos;
 }
 
-// =====================================
+// ==========================================
 // SALVAR PERSONALIZAÇÃO
-// =====================================
+// ==========================================
 
-const botaoPersonalizacao = $("salvar-personalizacao");
+$("salvar-personalizacao")?.addEventListener("click", async () => {
+  if (!exigirAdmin()) return;
 
-if (botaoPersonalizacao) {
-  botaoPersonalizacao.addEventListener("click", async () => {
-    if (!verificarAdministrador()) return;
+  try {
+    const textos = lerEditorTextos();
+    const cores = {};
 
-    try {
-      const cores = {
-        principal: $("cor-principal")?.value || coresPadrao.principal,
-        botoes: $("cor-botoes")?.value || coresPadrao.botoes,
-        menu: $("cor-menu")?.value || coresPadrao.menu,
-        fundo: $("cor-fundo")?.value || coresPadrao.fundo,
-        texto: $("cor-texto")?.value || coresPadrao.texto,
-        secoes: $("cor-secoes")?.value || coresPadrao.secoes,
-        destaque: $("cor-destaque")?.value || coresPadrao.destaque
-      };
+    Object.entries(idsCores).forEach(([chave, id]) => {
+      cores[chave] = $(id)?.value || "";
+    });
 
-      const textos = lerEditorTextos();
+    const logoUrl = $("editor-logo")?.value.trim() || "";
+    const instagramUrl = $("editor-instagram")?.value.trim() || "";
 
-      const logoUrl = $("editor-logo")?.value.trim() || "";
-      const instagramUrl =
-        $("editor-instagram")?.value.trim() || "";
+    await setDoc(configRef, {
+      textos,
+      textosPadrao: textos,
+      cores,
+      logoUrl,
+      instagramUrl,
+      atualizadoEm: new Date().toISOString()
+    }, { merge: true });
 
-      await setDoc(configRef, {
-        textosPadrao: textos,
-        textos,
-        cores,
-        logoUrl,
-        instagramUrl,
-        atualizadoEm: new Date().toISOString()
-      }, { merge: true });
+    aplicarTextos(textos);
+    aplicarCores(cores);
+    aplicarLogoInstagram({ logoUrl, instagramUrl });
 
-      aplicarTextos(textos);
-      aplicarCores(cores);
-      aplicarImagensERedes({ logoUrl, instagramUrl });
+    alert("Personalização salva com sucesso!");
 
-      alert("Personalização salva com sucesso!");
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao salvar personalização: " + erro.message);
+  }
+});
 
-    } catch (erro) {
-      console.error(erro);
-      alert("Erro ao salvar personalização: " + erro.message);
-    }
-  });
-}
+// ==========================================
+// CARTÃO DE PUBLICAÇÃO
+// ==========================================
 
-// =====================================
-// CARTÕES PÚBLICOS
-// =====================================
-
-function criarCartao(dados) {
+function criarCartao(item) {
   const card = document.createElement("article");
   card.className = "conteudo-card";
 
-  const imagemFonte = dados.imagemBase64 || dados.imagemUrl;
+  const imagemFonte = item.imagemBase64 || item.imagemUrl;
 
   if (imagemFonte) {
     const imagem = document.createElement("img");
 
     imagem.src = imagemFonte;
-    imagem.alt = dados.titulo || "Fotografia do Portitech Sapiens";
+    imagem.alt = item.titulo || "Fotografia do Portitech Sapiens";
     imagem.loading = "lazy";
 
     card.appendChild(imagem);
   }
 
-  const categoria = document.createElement("small");
-  categoria.textContent = nomeCategoria(dados.categoria);
+  const categoria = document.createElement("span");
+  categoria.className = "categoria-etiqueta";
+  categoria.textContent = nomeCategoria(item.categoria);
 
   const titulo = document.createElement("h3");
-  titulo.textContent = dados.titulo || "Sem título";
+  titulo.textContent = item.titulo || "Sem título";
 
   const descricao = document.createElement("p");
-  descricao.textContent = dados.descricao || "";
+  descricao.textContent = item.descricao || "";
 
   const data = document.createElement("small");
-  data.textContent = dados.data || "";
+  data.textContent = item.data || "";
 
   card.append(categoria, titulo, descricao, data);
 
   return card;
 }
 
-// =====================================
-// PUBLICAR NOVO CONTEÚDO
-// =====================================
+// ==========================================
+// PUBLICAR CONTEÚDO
+// ==========================================
 
-if (formulario) {
-  formulario.addEventListener("submit", async event => {
-    event.preventDefault();
+formulario?.addEventListener("submit", async event => {
+  event.preventDefault();
 
-    if (!verificarAdministrador()) return;
+  if (!exigirAdmin()) return;
 
-    const botao = formulario.querySelector('button[type="submit"]');
+  const botao = formulario.querySelector('button[type="submit"]');
 
-    const categoria = $("categoria").value;
+  try {
+    botao.disabled = true;
+    botao.textContent = "Preparando publicação...";
+
     const titulo = $("titulo").value.trim();
     const descricao = $("descricao").value.trim();
+    const categoria = $("categoria").value;
     const data = $("data").value.trim();
 
-    const arquivo = campoFoto?.files?.[0] || null;
-    const imagemUrl = $("imagemUrl")?.value.trim() || "";
-
     if (!titulo || !descricao) {
-      alert("Preencha o título e a descrição.");
-      return;
+      throw new Error("Preencha o título e a descrição.");
     }
 
-    try {
-      botao.disabled = true;
-      botao.textContent = "Preparando publicação...";
+    let imagemBase64 = "";
+    let imagemUrl = $("imagemUrl").value.trim();
 
-      let imagemBase64 = "";
+    const arquivo = $("imagemArquivo").files[0];
 
-      if (arquivo) {
-        imagemBase64 = await comprimirImagem(arquivo);
-      }
-
-      botao.textContent = "Salvando...";
-
-      await addDoc(conteudosRef, {
-        categoria,
-        titulo,
-        descricao,
-        data,
-        imagemUrl,
-        imagemBase64,
-        ordem: Date.now(),
-        criadoEm: new Date().toISOString()
-      });
-
-      formulario.reset();
-
-      await carregarConteudos();
-
-      alert("Publicação realizada com sucesso!");
-
-    } catch (erro) {
-      console.error(erro);
-      alert("Erro ao publicar: " + erro.message);
-
-    } finally {
-      botao.disabled = false;
-      botao.textContent = "Publicar conteúdo";
+    if (arquivo) {
+      imagemBase64 = await comprimirImagem(arquivo);
+      imagemUrl = "";
     }
-  });
-}
 
-// =====================================
-// EDIÇÃO DE PUBLICAÇÕES
-// =====================================
+    botao.textContent = "Salvando conteúdo...";
 
-function criarEditorPublicacao(item) {
+    await addDoc(conteudosRef, {
+      categoria,
+      titulo,
+      descricao,
+      data,
+      imagemUrl,
+      imagemBase64,
+      ordem: Date.now(),
+      criadoEm: new Date().toISOString()
+    });
+
+    formulario.reset();
+
+    await carregarConteudos();
+
+    alert("Conteúdo publicado com sucesso!");
+
+  } catch (erro) {
+    console.error(erro);
+    alert("Erro ao publicar: " + erro.message);
+
+  } finally {
+    botao.disabled = false;
+    botao.textContent = "Publicar conteúdo";
+  }
+});
+
+// ==========================================
+// EDITAR PUBLICAÇÃO
+// ==========================================
+
+function criarFormularioEdicao(item) {
   const editor = document.createElement("div");
   editor.className = "editor-campo";
 
-  const titulo = document.createElement("h3");
-  titulo.textContent = "Editar publicação";
+  const tituloEditor = document.createElement("h3");
+  tituloEditor.textContent = "Editar publicação";
 
-  const campoCategoria = document.createElement("select");
-  preencherCategorias(campoCategoria, item.categoria);
+  const labelCategoria = document.createElement("label");
+  labelCategoria.textContent = "Categoria";
 
-  const campoTitulo = document.createElement("input");
-  campoTitulo.value = item.titulo || "";
-  campoTitulo.placeholder = "Título";
+  const categoria = document.createElement("select");
+  preencherCategorias(categoria, item.categoria);
 
-  const campoDescricao = document.createElement("textarea");
-  campoDescricao.value = item.descricao || "";
-  campoDescricao.rows = 4;
-  campoDescricao.placeholder = "Descrição";
+  const labelTitulo = document.createElement("label");
+  labelTitulo.textContent = "Título";
 
-  const campoData = document.createElement("input");
-  campoData.value = item.data || "";
-  campoData.placeholder = "Data ou ano";
+  const titulo = document.createElement("input");
+  titulo.value = item.titulo || "";
+  titulo.maxLength = 150;
 
-  const campoImagem = document.createElement("input");
-  campoImagem.type = "file";
-  campoImagem.accept = "image/*";
+  const labelDescricao = document.createElement("label");
+  labelDescricao.textContent = "Descrição";
+
+  const descricao = document.createElement("textarea");
+  descricao.value = item.descricao || "";
+  descricao.rows = 4;
+  descricao.maxLength = 5000;
+
+  const labelData = document.createElement("label");
+  labelData.textContent = "Data ou ano";
+
+  const data = document.createElement("input");
+  data.value = item.data || "";
+
+  const labelFoto = document.createElement("label");
+  labelFoto.textContent = "Substituir fotografia";
+
+  const foto = document.createElement("input");
+  foto.type = "file";
+  foto.accept = "image/*";
 
   const aviso = document.createElement("small");
   aviso.textContent =
-    "Selecione uma nova fotografia somente se desejar substituir a atual.";
+    "Se não selecionar uma nova imagem, a fotografia atual será mantida.";
 
   const salvar = document.createElement("button");
   salvar.type = "button";
@@ -585,24 +550,23 @@ function criarEditorPublicacao(item) {
   const cancelar = document.createElement("button");
   cancelar.type = "button";
   cancelar.textContent = "Cancelar";
-  cancelar.style.marginLeft = "8px";
 
   cancelar.addEventListener("click", () => {
     editor.remove();
   });
 
   salvar.addEventListener("click", async () => {
-    if (!verificarAdministrador()) return;
+    if (!exigirAdmin()) return;
 
     try {
       salvar.disabled = true;
       salvar.textContent = "Salvando...";
 
       const atualizacao = {
-        categoria: campoCategoria.value,
-        titulo: campoTitulo.value.trim(),
-        descricao: campoDescricao.value.trim(),
-        data: campoData.value.trim(),
+        categoria: categoria.value,
+        titulo: titulo.value.trim(),
+        descricao: descricao.value.trim(),
+        data: data.value.trim(),
         atualizadoEm: new Date().toISOString()
       };
 
@@ -610,10 +574,10 @@ function criarEditorPublicacao(item) {
         throw new Error("Preencha o título e a descrição.");
       }
 
-      const novaFoto = campoImagem.files[0];
+      if (foto.files[0]) {
+        atualizacao.imagemBase64 =
+          await comprimirImagem(foto.files[0]);
 
-      if (novaFoto) {
-        atualizacao.imagemBase64 = await comprimirImagem(novaFoto);
         atualizacao.imagemUrl = "";
       }
 
@@ -622,7 +586,7 @@ function criarEditorPublicacao(item) {
         atualizacao
       );
 
-      alert("Publicação atualizada!");
+      alert("Publicação atualizada com sucesso!");
 
       await carregarConteudos();
 
@@ -637,13 +601,18 @@ function criarEditorPublicacao(item) {
   });
 
   editor.append(
+    tituloEditor,
+    labelCategoria,
+    categoria,
+    labelTitulo,
     titulo,
-    campoCategoria,
-    campoTitulo,
-    campoDescricao,
-    campoData,
+    labelDescricao,
+    descricao,
+    labelData,
+    data,
+    labelFoto,
     aviso,
-    campoImagem,
+    foto,
     salvar,
     cancelar
   );
@@ -651,16 +620,18 @@ function criarEditorPublicacao(item) {
   return editor;
 }
 
-// =====================================
-// GERENCIADOR DA GALERIA
-// =====================================
+// ==========================================
+// EXCLUIR PUBLICAÇÃO
+// ==========================================
 
 async function excluirPublicacao(item) {
-  if (!verificarAdministrador()) return;
+  if (!exigirAdmin()) return;
 
-  if (!confirm("Deseja realmente excluir esta publicação?")) {
-    return;
-  }
+  const confirmar = confirm(
+    "Deseja realmente excluir esta publicação?"
+  );
+
+  if (!confirmar) return;
 
   try {
     await deleteDoc(doc(db, "conteudos", item.id));
@@ -675,12 +646,16 @@ async function excluirPublicacao(item) {
   }
 }
 
-async function alterarOrdem(indice, direcao) {
-  if (!verificarAdministrador()) return;
+// ==========================================
+// ORGANIZAR ORDEM DAS PUBLICAÇÕES
+// ==========================================
 
-  const novoIndice = indice + direcao;
+async function moverPublicacao(indice, direcao) {
+  if (!exigirAdmin()) return;
 
-  if (novoIndice < 0 || novoIndice >= itensAtuais.length) {
+  const destino = indice + direcao;
+
+  if (destino < 0 || destino >= itensAtuais.length) {
     return;
   }
 
@@ -688,8 +663,8 @@ async function alterarOrdem(indice, direcao) {
 
   const temporario = copia[indice];
 
-  copia[indice] = copia[novoIndice];
-  copia[novoIndice] = temporario;
+  copia[indice] = copia[destino];
+  copia[destino] = temporario;
 
   try {
     for (let i = 0; i < copia.length; i++) {
@@ -703,31 +678,42 @@ async function alterarOrdem(indice, direcao) {
 
   } catch (erro) {
     console.error(erro);
-    alert("Não foi possível reorganizar as publicações.");
+    alert("Não foi possível alterar a ordem.");
   }
 }
 
+// ==========================================
+// GERENCIADOR ADMINISTRATIVO
+// ==========================================
+
 function montarListaAdministrativa(itens) {
-  if (!lista || !ehAdministrador(auth.currentUser)) return;
+  if (!lista || !ehAdministrador()) return;
 
   lista.replaceChildren();
 
+  if (itens.length === 0) {
+    lista.textContent = "Ainda não existem publicações.";
+    return;
+  }
+
   itens.forEach((item, indice) => {
     const card = criarCartao(item);
+
+    const acoes = document.createElement("div");
+    acoes.className = "acoes-publicacao";
 
     const editar = document.createElement("button");
     editar.type = "button";
     editar.textContent = "Editar";
 
     editar.addEventListener("click", () => {
-      const editorExistente = card.querySelector(".editor-campo");
+      const editorAberto = card.querySelector(".editor-campo");
 
-      if (editorExistente) {
-        editorExistente.remove();
-        return;
+      if (editorAberto) {
+        editorAberto.remove();
+      } else {
+        card.appendChild(criarFormularioEdicao(item));
       }
-
-      card.appendChild(criarEditorPublicacao(item));
     });
 
     const excluir = document.createElement("button");
@@ -742,48 +728,40 @@ function montarListaAdministrativa(itens) {
     const subir = document.createElement("button");
     subir.type = "button";
     subir.textContent = "↑ Subir";
-
     subir.disabled = indice === 0;
+
     subir.addEventListener("click", () => {
-      alterarOrdem(indice, -1);
+      moverPublicacao(indice, -1);
     });
 
     const descer = document.createElement("button");
     descer.type = "button";
     descer.textContent = "↓ Descer";
-
     descer.disabled = indice === itens.length - 1;
+
     descer.addEventListener("click", () => {
-      alterarOrdem(indice, 1);
+      moverPublicacao(indice, 1);
     });
 
-    card.append(
-      editar,
-      excluir,
-      subir,
-      descer
-    );
+    acoes.append(editar, excluir, subir, descer);
+    card.appendChild(acoes);
 
     lista.appendChild(card);
   });
 }
 
-// =====================================
-// CARREGAR CONTEÚDOS
-// =====================================
+// ==========================================
+// CARREGAR CONTEÚDOS DO FIRESTORE
+// ==========================================
 
 async function carregarConteudos() {
   try {
     const resultado = await getDocs(conteudosRef);
 
-    const itens = [];
-
-    resultado.forEach(documento => {
-      itens.push({
-        id: documento.id,
-        ...documento.data()
-      });
-    });
+    const itens = resultado.docs.map(documento => ({
+      id: documento.id,
+      ...documento.data()
+    }));
 
     itens.sort((a, b) => {
       const ordemA = Number(a.ordem);
@@ -804,7 +782,7 @@ async function carregarConteudos() {
 
     itensAtuais = itens;
 
-    // Conteúdos públicos
+    // Conteúdos públicos separados por categoria.
     if (publico) {
       publico.replaceChildren();
 
@@ -812,25 +790,48 @@ async function carregarConteudos() {
         publico.textContent = "Ainda não há conteúdos publicados.";
       }
 
-      const categoriasPresentes = [
-        ...new Set(itens.map(item => item.categoria || "outros"))
-      ];
+      categorias.forEach(categoria => {
+        const grupoItens = itens.filter(
+          item => item.categoria === categoria.valor
+        );
 
-      categoriasPresentes.forEach(categoria => {
+        if (grupoItens.length === 0) return;
+
         const grupo = document.createElement("div");
         grupo.className = "grupo-categoria";
 
-        const titulo = document.createElement("h3");
-        titulo.textContent = nomeCategoria(categoria);
+        const tituloGrupo = document.createElement("h3");
+        tituloGrupo.textContent = categoria.nome;
 
         const grade = document.createElement("div");
         grade.className = "conteudos";
 
-        itens
-          .filter(item => item.categoria === categoria)
-          .forEach(item => {
-            grade.appendChild(criarCartao(item));
-          });
+        grupoItens.forEach(item => {
+          grade.appendChild(criarCartao(item));
+        });
 
-        grupo.append(titulo, grade);
-        publico.appendChild(grupo)
+        grupo.append(tituloGrupo, grade);
+        publico.appendChild(grupo);
+      });
+
+      // Preserva publicações de categorias antigas.
+      const antigas = itens.filter(item =>
+        !categorias.some(c => c.valor === item.categoria)
+      );
+
+      if (antigas.length > 0) {
+        const grupo = document.createElement("div");
+        grupo.className = "grupo-categoria";
+
+        const tituloGrupo = document.createElement("h3");
+        tituloGrupo.textContent = "Outros registros";
+
+        const grade = document.createElement("div");
+        grade.className = "conteudos";
+
+        antigas.forEach(item => {
+          grade.appendChild(criarCartao(item));
+        });
+
+        grupo.append(tituloGrupo, grade);
+        publico.appen
