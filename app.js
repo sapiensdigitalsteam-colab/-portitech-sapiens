@@ -789,9 +789,8 @@ async function carregarConteudos() {
       montarListaAdministrativa(itens);
     }
 
-  } catch (erro) {
-    console.error("Erro ao carregar conteúdos:", erro);
-
+  } grupo.append(tituloGrupo, grade);
+publico.appendChild(grupo);
     if (publico) {
       publico.textContent =
         "Não foi possível carregar os conteúdos. Tente novamente mais tarde.";
